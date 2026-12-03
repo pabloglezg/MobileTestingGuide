@@ -1,0 +1,459 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar Frida y Objection</title>
+<meta name="description" content="Guía paso a paso para instalar Frida y Objection en Windows, macOS y un dispositivo Android (frida-server o frida-gadget).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --paper:#FFFFFF; --ink:#13201C; --muted:#5D6B66; --line:#DCE3E0;
+  --side:#10231E; --side-fg:#D9E6E1; --side-dim:#87A097; --side-hl:#1B3A32;
+  --accent:#0F7A63; --accent-soft:#DDF0EA; --amber:#9A6206; --amber-soft:#FBEFD6;
+  --bad:#B23B31; --bad-soft:#F8E1DE; --code:#0E1A17; --code-fg:#DDEBE6;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Serif 4",Georgia,serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1513; --paper:#12201C; --ink:#E3EEEA; --muted:#97AAA3; --line:#24372F;
+    --side:#081210; --side-hl:#16302A;
+    --accent:#3FC79F; --accent-soft:#14332A; --amber:#F0B44E; --amber-soft:#33270F;
+    --bad:#F08A80; --bad-soft:#3A1C19; --code:#060D0B; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1513; --paper:#12201C; --ink:#E3EEEA; --muted:#97AAA3; --line:#24372F;
+  --side:#081210; --side-hl:#16302A;
+  --accent:#3FC79F; --accent-soft:#14332A; --amber:#F0B44E; --amber-soft:#33270F;
+  --bad:#F08A80; --bad-soft:#3A1C19; --code:#060D0B; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.7}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+
+aside{background:var(--side);color:var(--side-fg);position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 18px;font-family:var(--f-display);display:flex;flex-direction:column;gap:22px}
+.tagline{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--side-dim)}
+.name{font-weight:800;font-size:21px;line-height:1.2;margin:6px 0 0;color:#fff}
+.toc{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.toc a{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;text-decoration:none;color:var(--side-fg);padding:9px 10px;border-radius:10px;font-size:14.5px;line-height:1.35}
+.toc a:hover,.toc a.current{background:var(--side-hl);color:#fff}
+.toc .st{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--side-dim);display:grid;place-items:center;font-size:11.5px;color:var(--side-dim);font-weight:600}
+.toc a.current .st{border-color:var(--accent);color:var(--accent)}
+.toc small{display:block;color:var(--side-dim);font-size:12px;margin-top:2px}
+.vers{margin-top:auto;font-size:12.5px;color:var(--side-dim);line-height:1.6;border-top:1px solid var(--side-hl);padding-top:14px}
+.vers b{color:var(--side-fg);font-family:var(--f-mono);font-weight:500}
+
+main{padding:44px 20px 80px}
+.wrap{max-width:780px;margin:0 auto}
+section{padding-top:8px;margin-bottom:56px}
+.crumb{font-family:var(--f-display);font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{background:var(--accent-soft);color:var(--accent);padding:2px 10px;border-radius:999px;font-weight:600;font-size:12px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(30px,4.2vw,42px);line-height:1.1;letter-spacing:-.01em;margin:10px 0 14px;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,3.4vw,32px);line-height:1.15;margin:8px 0 12px;text-wrap:balance}
+h3{font-family:var(--f-display);font-weight:700;font-size:19px;margin:30px 0 8px;display:flex;gap:10px;align-items:baseline}
+h3 .num{font-family:var(--f-mono);font-size:13px;color:var(--accent);font-weight:500}
+p{margin:0 0 14px}
+.intro{font-size:19px;color:var(--muted);margin-bottom:24px}
+ul,ol{margin:0 0 14px;padding-left:22px} li{margin:0 0 6px}
+code{font-family:var(--f-mono);font-size:.86em;background:var(--accent-soft);color:var(--ink);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:14px 18px;border-radius:0 12px 12px 0;margin:20px 0}
+.callout.warn{border-color:var(--amber);background:var(--amber-soft)}
+.callout.bad{border-color:var(--bad);background:var(--bad-soft)}
+.callout p:last-child,.callout ul:last-child{margin:0}
+.lbl{font-family:var(--f-display);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:4px}
+
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0;font-size:16px}
+.box p{margin:0}
+.box .n{font-family:var(--f-mono);font-size:12px;color:var(--accent);display:block;margin-bottom:6px}
+
+.tbl{overflow-x:auto;margin:16px 0;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-display);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+
+.cb{position:relative;margin:12px 0 18px}
+.cb .os{position:absolute;top:0;left:16px;transform:translateY(-50%);font-family:var(--f-display);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:#fff;padding:2px 9px;border-radius:999px}
+pre{background:var(--code);color:var(--code-fg);border-radius:12px;padding:20px 18px 16px;font-family:var(--f-mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre-wrap;word-break:break-word;margin:0}
+pre .c{color:#7E9A91} pre .y{color:#F0C36B} pre .g{color:#79D6B6}
+.copy{position:absolute;top:10px;right:10px;font-family:var(--f-display);font-size:12px;background:rgba(255,255,255,.1);color:var(--code-fg);border:0;border-radius:6px;padding:4px 10px;cursor:pointer}
+.copy:hover{background:rgba(255,255,255,.2)}
+
+figure{margin:20px 0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+figcaption{font-family:var(--f-display);font-size:13px;color:var(--muted);margin-top:8px}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:var(--f-display)}
+
+.checks{list-style:none;padding:0;display:grid;gap:8px}
+.checks li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0;display:flex;gap:10px}
+.checks li::before{content:"✓";color:var(--accent);font-weight:700;font-family:var(--f-display)}
+
+.mtop{display:none}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  aside{display:none}
+  .mtop{display:flex;position:sticky;top:0;z-index:5;background:var(--side);color:#fff;font-family:var(--f-display);padding:10px 16px;gap:8px;overflow-x:auto;white-space:nowrap}
+  .mtop a{color:var(--side-fg);text-decoration:none;font-size:13.5px;padding:6px 10px;border-radius:8px;background:var(--side-hl)}
+  main{padding:28px 16px 60px}
+  .grid3{grid-template-columns:1fr}
+  html{scroll-padding-top:60px}
+}
+</style>
+</head>
+<body>
+<nav class="mtop" aria-label="Secciones">
+  <a href="#inicio">Inicio</a><a href="#windows">Windows</a><a href="#macos">macOS</a><a href="#android">Android</a><a href="#gadget">Sin root</a><a href="#problemas">Problemas</a>
+</nav>
+<div class="app">
+<aside>
+  <div>
+    <div class="tagline">Mobile Pen testing</div>
+    <p class="name">Instalar Frida + Objection</p>
+  </div>
+  <ul class="toc" id="toc">
+    <li><a href="#inicio"><span class="st">0</span><span>Antes de empezar<small>Cómo encajan las piezas</small></span></a></li>
+    <li><a href="#windows"><span class="st">1</span><span>Windows<small>Python, venv, ADB</small></span></a></li>
+    <li><a href="#macos"><span class="st">2</span><span>macOS<small>Homebrew, venv, ADB</small></span></a></li>
+    <li><a href="#android"><span class="st">3</span><span>Android con root<small>frida-server por adb</small></span></a></li>
+    <li><a href="#gadget"><span class="st">4</span><span>Android sin root<small>frida-gadget / patchapk</small></span></a></li>
+    <li><a href="#problemas"><span class="st">5</span><span>Problemas comunes<small>Y lista final</small></span></a></li>
+  </ul>
+  <div class="vers">
+    Versiones verificadas en PyPI el 3 dic 2026:<br>
+    frida <b>17.30.1</b><br>
+    frida-tools <b>14.13.2</b><br>
+    objection <b>1.12.5</b> (Python ≥ 3.10)
+  </div>
+</aside>
+
+<main><div class="wrap">
+
+<!-- ================= INICIO ================= -->
+<section id="inicio">
+  <div class="crumb"><span>Guía de instalación</span><span class="pill">≈ 45 min en total</span></div>
+  <h1>Frida y Objection en Windows, macOS y Android</h1>
+  <p class="intro">Instalarás las herramientas de cliente en tu ordenador (Windows o Mac) y el componente de Frida en el teléfono o emulador Android. Al final podrás listar procesos con <code>frida-ps -U</code> y abrir una consola de Objection sobre una app.</p>
+
+  <figure>
+    <svg viewBox="0 0 720 210" role="img" aria-label="Arquitectura: el ordenador con frida-tools y objection se conecta por USB/adb al dispositivo Android, donde frida-server inyecta el agente en la app">
+      <rect x="10" y="20" width="270" height="170" rx="14" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>
+      <text x="30" y="50" font-size="15" font-weight="700" fill="var(--ink)">Tu ordenador (Windows / macOS)</text>
+      <rect x="30" y="68" width="230" height="34" rx="8" fill="var(--accent-soft)"/>
+      <text x="44" y="90" font-size="13.5" fill="var(--ink)">frida-tools · frida (Python)</text>
+      <rect x="30" y="110" width="230" height="34" rx="8" fill="var(--accent-soft)"/>
+      <text x="44" y="132" font-size="13.5" fill="var(--ink)">objection</text>
+      <rect x="30" y="152" width="230" height="26" rx="8" fill="var(--amber-soft)"/>
+      <text x="44" y="170" font-size="12.5" fill="var(--ink)">adb (platform-tools)</text>
+      <line x1="285" y1="105" x2="425" y2="105" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#ar)"/>
+      <line x1="425" y1="120" x2="285" y2="120" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar2)"/>
+      <text x="355" y="95" font-size="12.5" text-anchor="middle" fill="var(--muted)">USB / adb</text>
+      <text x="355" y="140" font-size="12" text-anchor="middle" fill="var(--muted)">resultados</text>
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+        <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
+      </defs>
+      <rect x="430" y="20" width="280" height="170" rx="14" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>
+      <text x="450" y="50" font-size="15" font-weight="700" fill="var(--ink)">Android (root o emulador)</text>
+      <rect x="450" y="68" width="240" height="34" rx="8" fill="var(--accent-soft)"/>
+      <text x="464" y="90" font-size="13.5" fill="var(--ink)">frida-server (misma versión)</text>
+      <rect x="450" y="125" width="240" height="44" rx="8" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="464" y="146" font-size="13.5" fill="var(--ink)">App objetivo</text>
+      <text x="464" y="162" font-size="12" fill="var(--muted)">+ agente JS inyectado</text>
+      <line x1="570" y1="102" x2="570" y2="122" stroke="var(--accent)" stroke-width="2" marker-end="url(#ar)"/>
+    </svg>
+    <figcaption>Sin root, frida-server se sustituye por frida-gadget embebido dentro del APK (sección 4).</figcaption>
+  </figure>
+
+  <div class="grid3">
+    <div class="box"><span class="n">frida</span><p>Motor de instrumentación dinámica. Inyecta JavaScript en procesos para leer y modificar su comportamiento en ejecución.</p></div>
+    <div class="box"><span class="n">frida-tools</span><p>Comandos de consola: <code>frida</code>, <code>frida-ps</code>, <code>frida-trace</code>, <code>frida-ls-devices</code>.</p></div>
+    <div class="box"><span class="n">objection</span><p>Kit sobre Frida con comandos listos: bypass de SSL pinning y root, explorar ficheros, Keystore, memoria.</p></div>
+  </div>
+
+  <div class="callout warn"><span class="lbl">Regla de oro</span>
+    <p>La versión de <code>frida</code> en tu ordenador y la de <code>frida-server</code> (o frida-gadget) en el teléfono deben coincidir exactamente, por ejemplo 17.30.1 en ambos lados. Casi todos los errores de conexión vienen de aquí.</p>
+  </div>
+  <div class="callout bad"><span class="lbl">Uso autorizado</span>
+    <p>Usa estas herramientas solo con apps y dispositivos propios, apps de práctica (por ejemplo InsecureBankv2, DIVA, OWASP UnCrackable) o dentro de un encargo de pentesting con permiso por escrito.</p>
+  </div>
+
+  <h3>Qué necesitas</h3>
+  <ul>
+    <li><strong>Python 3.10 o superior</strong> (objection 1.12 lo exige; Frida acepta 3.7+).</li>
+    <li><strong>Android SDK Platform-Tools</strong> para tener <code>adb</code>.</li>
+    <li>Un <strong>emulador Android</strong> (Android Studio) o un <strong>teléfono con root</strong> (Magisk). Si no tienes ninguno, sigue la ruta sin root de la sección 4.</li>
+    <li>Un descompresor de <code>.xz</code>: 7-Zip en Windows, <code>xz</code> en macOS.</li>
+  </ul>
+</section>
+
+<!-- ================= WINDOWS ================= -->
+<section id="windows">
+  <div class="crumb"><span>Sección 1</span><span class="pill">≈ 15 min</span></div>
+  <h2>Instalación en Windows</h2>
+  <p>Todo se hace desde PowerShell. Usaremos un entorno virtual (venv) para que Frida y Objection queden aislados y sea fácil actualizarlos o empezar de cero.</p>
+
+  <h3><span class="num">1.1</span>Instalar Python</h3>
+  <ol>
+    <li>Descarga el instalador de Windows desde <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener">python.org/downloads/windows</a> (3.12 o 3.13 van bien).</li>
+    <li>En la primera pantalla marca <strong>“Add python.exe to PATH”</strong> y pulsa <em>Install Now</em>.</li>
+    <li>Abre una PowerShell nueva y comprueba:</li>
+  </ol>
+  <div class="cb"><span class="os">PowerShell</span><pre>py --version
+<span class="c"># Debe mostrar Python 3.10 o superior</span></pre></div>
+
+  <h3><span class="num">1.2</span>Crear el entorno virtual e instalar las herramientas</h3>
+  <div class="cb"><span class="os">PowerShell</span><pre>py -m venv $HOME\frida-env
+$HOME\frida-env\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install frida-tools objection</pre></div>
+  <div class="callout warn"><span class="lbl">Si Activate.ps1 da error de permisos</span>
+    <p>Ejecuta una vez <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> y vuelve a activar. Cada vez que abras una consola nueva tendrás que activar el entorno con la segunda línea.</p>
+  </div>
+  <p>Comprueba las versiones:</p>
+  <div class="cb"><span class="os">PowerShell</span><pre>frida --version        <span class="c"># 17.30.1</span>
+frida-ps --help
+objection version      <span class="c"># objection: 1.12.5</span></pre></div>
+
+  <h3><span class="num">1.3</span>Instalar ADB (Platform-Tools)</h3>
+  <ol>
+    <li>Descarga <em>SDK Platform-Tools for Windows</em> desde <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener">developer.android.com/tools/releases/platform-tools</a>.</li>
+    <li>Descomprime en, por ejemplo, <code>C:\platform-tools</code>.</li>
+    <li>Añádelo al PATH de tu usuario:</li>
+  </ol>
+  <div class="cb"><span class="os">PowerShell</span><pre>[Environment]::SetEnvironmentVariable("Path", $env:Path + ";C:\platform-tools", "User")
+<span class="c"># Cierra y abre PowerShell, luego:</span>
+adb version</pre></div>
+  <p>Si ya tienes Android Studio, adb está en <code>%LOCALAPPDATA%\Android\Sdk\platform-tools</code>; añade esa ruta en lugar de la anterior. Alternativa rápida: <code>winget install Google.PlatformTools</code>.</p>
+
+  <h3><span class="num">1.4</span>Instalar 7-Zip</h3>
+  <p>Lo necesitas para descomprimir el <code>frida-server-*.xz</code>. Descárgalo de <a href="https://www.7-zip.org/" target="_blank" rel="noopener">7-zip.org</a> o con <code>winget install 7zip.7zip</code>.</p>
+  <div class="callout"><span class="lbl">Siguiente</span><p>Salta a la <a href="#android">sección 3</a> para preparar el teléfono.</p></div>
+</section>
+
+<!-- ================= MACOS ================= -->
+<section id="macos">
+  <div class="crumb"><span>Sección 2</span><span class="pill">≈ 15 min</span></div>
+  <h2>Instalación en macOS</h2>
+  <p>Funciona igual en Mac con Apple Silicon (M1–M4) y con Intel. Usaremos Homebrew y un venv, porque el Python de Homebrew no permite <code>pip install</code> global (error <em>externally-managed-environment</em>).</p>
+
+  <h3><span class="num">2.1</span>Instalar Homebrew (si no lo tienes)</h3>
+  <div class="cb"><span class="os">Terminal</span><pre>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</pre></div>
+  <p>Al terminar, ejecuta las dos líneas que el instalador indica en “Next steps” para añadir <code>brew</code> al PATH.</p>
+
+  <h3><span class="num">2.2</span>Python, ADB y xz</h3>
+  <div class="cb"><span class="os">Terminal</span><pre>brew install python xz
+brew install --cask android-platform-tools
+python3 --version     <span class="c"># 3.10 o superior</span>
+adb version</pre></div>
+
+  <h3><span class="num">2.3</span>Entorno virtual con Frida y Objection</h3>
+  <div class="cb"><span class="os">Terminal</span><pre>python3 -m venv ~/frida-env
+source ~/frida-env/bin/activate
+pip install --upgrade pip
+pip install frida-tools objection
+
+frida --version        <span class="c"># 17.30.1</span>
+objection version      <span class="c"># objection: 1.12.5</span></pre></div>
+  <div class="callout"><span class="lbl">Truco</span>
+    <p>Añade un alias a <code>~/.zshrc</code> para activarlo rápido: <code>alias fenv="source ~/frida-env/bin/activate"</code>.</p>
+  </div>
+  <div class="callout"><span class="lbl">Siguiente</span><p>Continúa con la <a href="#android">sección 3</a>.</p></div>
+</section>
+
+<!-- ================= ANDROID ROOT ================= -->
+<section id="android">
+  <div class="crumb"><span>Sección 3</span><span class="pill">≈ 15 min</span></div>
+  <h2>Android con root o emulador: frida-server</h2>
+  <p>Los comandos <code>adb</code> son iguales en Windows y macOS. Asegúrate de tener el venv activado en la consola donde uses <code>frida</code> y <code>objection</code>.</p>
+
+  <h3><span class="num">3.1</span>Preparar el dispositivo</h3>
+  <div class="tbl"><table>
+    <tr><th>Opción</th><th>Cómo prepararlo</th></tr>
+    <tr><td><strong>Emulador</strong> (recomendado para aprender)</td><td>En Android Studio → Device Manager crea un AVD con una imagen <strong>“Google APIs”</strong> (no “Google Play”, que no permite <code>adb root</code>). Elige arquitectura x86_64 en PC Intel/AMD y arm64-v8a en Mac Apple Silicon.</td></tr>
+    <tr><td><strong>Teléfono físico</strong></td><td>Rooteado con Magisk. Activa <em>Opciones de desarrollador</em> (toca 7 veces “Número de compilación”) y <em>Depuración USB</em>. Acepta el diálogo de huella RSA al conectar.</td></tr>
+  </table></div>
+  <div class="cb"><span class="os">Win / Mac</span><pre>adb devices
+<span class="c"># List of devices attached</span>
+<span class="c"># emulator-5554   device      ← debe decir "device", no "unauthorized"</span></pre></div>
+
+  <h3><span class="num">3.2</span>Averiguar la arquitectura</h3>
+  <div class="cb"><span class="os">Win / Mac</span><pre>adb shell getprop ro.product.cpu.abi</pre></div>
+  <div class="tbl"><table>
+    <tr><th>Resultado</th><th>Fichero frida-server a descargar</th></tr>
+    <tr><td><code>arm64-v8a</code></td><td><code>frida-server-17.30.1-android-arm64.xz</code></td></tr>
+    <tr><td><code>armeabi-v7a</code></td><td><code>frida-server-17.30.1-android-arm.xz</code></td></tr>
+    <tr><td><code>x86_64</code></td><td><code>frida-server-17.30.1-android-x86_64.xz</code></td></tr>
+    <tr><td><code>x86</code></td><td><code>frida-server-17.30.1-android-x86.xz</code></td></tr>
+  </table></div>
+
+  <h3><span class="num">3.3</span>Descargar frida-server de la misma versión</h3>
+  <p>Primero mira tu versión con <code>frida --version</code>. Luego descarga el fichero correspondiente desde <a href="https://github.com/frida/frida/releases" target="_blank" rel="noopener">github.com/frida/frida/releases</a> (busca el tag igual a tu versión y despliega “Assets”).</p>
+  <div class="cb"><span class="os">macOS</span><pre>xz -d frida-server-17.30.1-android-arm64.xz
+mv frida-server-17.30.1-android-arm64 frida-server</pre></div>
+  <div class="cb"><span class="os">Windows</span><pre><span class="c"># Clic derecho → 7-Zip → Extraer aquí, o bien:</span>
+&amp; "C:\Program Files\7-Zip\7z.exe" x frida-server-17.30.1-android-arm64.xz
+Rename-Item frida-server-17.30.1-android-arm64 frida-server</pre></div>
+
+  <h3><span class="num">3.4</span>Copiar y arrancar frida-server</h3>
+  <p><strong>En un emulador</strong> (Google APIs):</p>
+  <div class="cb"><span class="os">Win / Mac</span><pre>adb root
+adb push frida-server /data/local/tmp/
+adb shell "chmod 755 /data/local/tmp/frida-server"
+adb shell "/data/local/tmp/frida-server &amp;"</pre></div>
+  <p><strong>En un teléfono con Magisk</strong> (acepta el aviso de superusuario en la pantalla del móvil):</p>
+  <div class="cb"><span class="os">Win / Mac</span><pre>adb push frida-server /data/local/tmp/
+adb shell "su -c chmod 755 /data/local/tmp/frida-server"
+adb shell "su -c '/data/local/tmp/frida-server &amp;'"</pre></div>
+  <div class="callout"><span class="lbl">Consejo</span>
+    <p>El comando de arranque deja la consola ocupada; déjala abierta y usa otra ventana para lo siguiente. Si quieres que quede en segundo plano del todo, usa <code>adb shell "su -c 'nohup /data/local/tmp/frida-server &gt;/dev/null 2&gt;&amp;1 &amp;'"</code>.</p>
+  </div>
+
+  <h3><span class="num">3.5</span>Verificar con frida-ps</h3>
+  <div class="cb"><span class="os">Win / Mac</span><pre>frida-ls-devices       <span class="c"># debe aparecer tu dispositivo con tipo "usb"</span>
+frida-ps -U            <span class="c"># procesos en el dispositivo</span>
+frida-ps -Uai          <span class="c"># apps instaladas con su identificador</span>
+
+<span class="c">  PID  Name        Identifier</span>
+<span class="c">-----  ----------  ---------------------------</span>
+<span class="c"> 4123  Chrome      com.android.chrome</span>
+<span class="c">    -  Settings    com.android.settings</span></pre></div>
+  <p>Prueba rápida con la consola de Frida, adjuntándote a una app que esté abierta:</p>
+  <div class="cb"><span class="os">Win / Mac</span><pre>frida -U -n Chrome
+<span class="c"># En el prompt de Frida:</span>
+<span class="g">Process.arch</span>
+<span class="g">Java.available</span>     <span class="c"># true</span>
+exit</pre></div>
+
+  <h3><span class="num">3.6</span>Conectar Objection</h3>
+  <p>En objection 1.12 el comando es <code>start</code> y la app se indica con <code>-n</code>. Los antiguos <code>explore</code> y <code>-g</code> siguen funcionando pero muestran aviso de obsoletos.</p>
+  <div class="cb"><span class="os">Win / Mac</span><pre><span class="c"># Adjuntarse a una app que ya está abierta</span>
+objection -n com.android.chrome start
+
+<span class="c"># Arrancar la app desde cero (útil para hooks tempranos como el bypass de pinning)</span>
+objection -n com.ejemplo.app -s start
+
+<span class="c"># Equivalente antiguo que verás en tutoriales:</span>
+<span class="c"># objection -g com.ejemplo.app explore</span></pre></div>
+  <p>Ya dentro del prompt de Objection, algunos comandos para comprobar que todo funciona:</p>
+  <div class="cb"><span class="os">objection</span><pre><span class="y">env</span>                                  <span class="c"># rutas de datos de la app</span>
+<span class="y">android hooking list activities</span>
+<span class="y">android sslpinning disable</span>
+<span class="y">android root disable</span>
+<span class="y">exit</span></pre></div>
+</section>
+
+<!-- ================= GADGET ================= -->
+<section id="gadget">
+  <div class="crumb"><span>Sección 4</span><span class="pill">Alternativa sin root</span></div>
+  <h2>Android sin root: frida-gadget con objection patchapk</h2>
+  <p>Si el dispositivo no tiene root, se mete la librería <code>frida-gadget</code> dentro del APK. Al abrir la app parcheada, el gadget espera la conexión de Frida/Objection. Objection automatiza el proceso.</p>
+
+  <h3><span class="num">4.1</span>Herramientas extra</h3>
+  <p><code>patchapk</code> necesita en el PATH: <strong>apktool</strong>, <strong>aapt</strong> (o aapt2), <strong>zipalign</strong> y <strong>apksigner</strong>, además de <strong>Java (JDK 17+)</strong>.</p>
+  <div class="cb"><span class="os">macOS</span><pre>brew install apktool openjdk
+<span class="c"># aapt, zipalign y apksigner vienen en Android SDK Build-Tools:</span>
+<span class="c"># Android Studio → SDK Manager → SDK Tools → Android SDK Build-Tools</span>
+export PATH="$PATH:$HOME/Library/Android/sdk/build-tools/&lt;versión&gt;"</pre></div>
+  <div class="cb"><span class="os">Windows</span><pre><span class="c"># JDK: winget install EclipseAdoptium.Temurin.17.JDK</span>
+<span class="c"># apktool: sigue https://apktool.org/docs/install (apktool.bat + apktool.jar)</span>
+<span class="c"># Build-Tools desde el SDK Manager de Android Studio y añade al PATH:</span>
+<span class="c"># %LOCALAPPDATA%\Android\Sdk\build-tools\&lt;versión&gt;</span></pre></div>
+
+  <h3><span class="num">4.2</span>Parchear, instalar y conectar</h3>
+  <div class="cb"><span class="os">Win / Mac</span><pre><span class="c"># 1. Parchear (detecta arquitectura y descarga el gadget de tu versión de Frida)</span>
+objection patchapk --source app.apk
+
+<span class="c">#    Para que acepte tu CA de Burp en Android 7+:</span>
+objection patchapk --source app.apk --network-security-config
+
+<span class="c"># 2. Desinstalar la original (la firma cambia) e instalar la parcheada</span>
+adb uninstall com.ejemplo.app
+adb install app.objection.apk
+
+<span class="c"># 3. Abrir la app en el móvil: se quedará en pausa esperando</span>
+<span class="c"># 4. Conectar (con gadget el proceso se llama "Gadget")</span>
+objection -n Gadget start
+<span class="c">#    o con Frida:  frida -U -n Gadget</span></pre></div>
+  <div class="callout warn"><span class="lbl">Limitaciones</span>
+    <ul>
+      <li>Las apps con comprobación de integridad o de firma pueden detectar el parcheo.</li>
+      <li>Los App Bundles (varios APK <em>split</em>) requieren parchear el base y volver a firmar todos con la misma clave.</li>
+      <li>Si la app se cierra al abrirla, prueba con <code>--use-aapt2</code> o <code>--skip-resources</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= PROBLEMAS ================= -->
+<section id="problemas">
+  <div class="crumb"><span>Sección 5</span></div>
+  <h2>Problemas comunes</h2>
+  <div class="tbl"><table>
+    <tr><th>Síntoma</th><th>Causa probable y solución</th></tr>
+    <tr><td><code>Failed to enumerate processes: unable to communicate with remote frida-server</code> o “incompatible”</td><td>Versiones distintas entre PC y teléfono. Compara <code>frida --version</code> con <code>adb shell /data/local/tmp/frida-server --version</code> y descarga el server correcto.</td></tr>
+    <tr><td><code>Waiting for USB device to appear…</code></td><td>adb no ve el dispositivo o está <em>unauthorized</em>. Ejecuta <code>adb kill-server</code>, <code>adb devices</code> y acepta el diálogo RSA.</td></tr>
+    <tr><td><code>adbd cannot run as root in production builds</code></td><td>El emulador usa imagen “Google Play”. Crea uno con imagen “Google APIs”, o usa <code>su -c</code> en un móvil con Magisk.</td></tr>
+    <tr><td><code>frida: command not found</code> / no se reconoce</td><td>El venv no está activado en esa consola. Actívalo (sección 1.2 o 2.3).</td></tr>
+    <tr><td><code>Address already in use</code> al arrancar frida-server</td><td>Ya hay una instancia. Mátala con <code>adb shell "su -c pkill -f frida-server"</code> (o sin <code>su -c</code> en el emulador) y vuelve a lanzarla.</td></tr>
+    <tr><td><code>error: externally-managed-environment</code> (macOS)</td><td>Estás usando pip fuera del venv. Activa <code>~/frida-env</code>.</td></tr>
+    <tr><td>Scripts propios fallan con <code>Java is not defined</code></td><td>Desde Frida 17 los <em>bridges</em> (Java, ObjC) ya no vienen dentro del runtime para scripts compilados por tu cuenta. En la REPL <code>frida</code> y en Objection siguen disponibles; para proyectos propios instala <code>frida-java-bridge</code> con npm y usa <code>frida-compile</code>.</td></tr>
+    <tr><td>La app se cierra nada más adjuntarte</td><td>Detección anti-Frida o anti-root. Prueba a arrancarla con <code>-s</code> y <code>android root disable</code> como primer comando: <code>objection -n com.app -s start -s "android root disable"</code>.</td></tr>
+  </table></div>
+
+  <h3>Actualizar más adelante</h3>
+  <div class="cb"><span class="os">Win / Mac</span><pre>pip install --upgrade frida frida-tools objection
+frida --version   <span class="c"># y vuelve a descargar frida-server con esta versión</span></pre></div>
+
+  <h3>Lista final</h3>
+  <ul class="checks">
+    <li><span><code>frida --version</code> y <code>objection version</code> responden en tu ordenador.</span></li>
+    <li><span><code>adb devices</code> muestra el dispositivo como <em>device</em>.</span></li>
+    <li><span>frida-server tiene la misma versión que frida y la arquitectura correcta.</span></li>
+    <li><span><code>frida-ps -Uai</code> lista las apps instaladas.</span></li>
+    <li><span><code>objection -n &lt;app&gt; start</code> abre el prompt y <code>env</code> muestra rutas.</span></li>
+  </ul>
+
+  <h3>Fuentes</h3>
+  <ul>
+    <li><a href="https://frida.re/docs/installation/" target="_blank" rel="noopener">Frida: Installation</a> y <a href="https://frida.re/docs/android/" target="_blank" rel="noopener">Frida: Android</a></li>
+    <li><a href="https://frida.re/news/" target="_blank" rel="noopener">Notas de versión de Frida</a></li>
+    <li><a href="https://pypi.org/project/objection/" target="_blank" rel="noopener">objection en PyPI</a> y <a href="https://github.com/sensepost/objection/wiki" target="_blank" rel="noopener">wiki de objection</a></li>
+    <li><a href="https://www.secjuice.com/objection-frida-guide/" target="_blank" rel="noopener">SecJuice: Frida &amp; Objection guide</a></li>
+    <li><a href="https://mas.owasp.org/MASTG/" target="_blank" rel="noopener">OWASP MASTG</a></li>
+  </ul>
+</section>
+
+</div></main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre){
+  var b=document.createElement('button');b.className='copy';b.type='button';b.textContent='Copiar';
+  b.addEventListener('click',function(){
+    var t=pre.innerText.split('\n').filter(function(l){return !/^\s*#/.test(l)}).map(function(l){return l.replace(/\s+#.*$/,'')}).join('\n').trim();
+    var done=function(){b.textContent='Copiado';setTimeout(function(){b.textContent='Copiar'},1400)};
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(done,function(){})}
+  });
+  pre.parentNode.appendChild(b);
+});
+var links=[].slice.call(document.querySelectorAll('#toc a'));
+var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var i=secs.indexOf(e.target);links.forEach(function(l,j){l.classList.toggle('current',i===j)})}})},{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s)});
+}
+</script>
+</body>
+</html>
+
+</body></html>

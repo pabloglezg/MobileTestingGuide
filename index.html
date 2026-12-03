@@ -1,0 +1,1375 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pentesting Android</title>
+<meta name="description" content="Curso web interactivo y bilingüe (español/inglés) de pentesting de aplicaciones Android, basado en la guía de HackTricks. Interactive bilingual course on Android application pentesting.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: plataforma de curso — barra lateral con temario y progreso, una lección a la vez, navegación anterior/siguiente, repaso al final de cada lección. Conmutador de idioma ES/EN en el menú superior. Estilo tomado del artefacto "Configurar Claude · Módulo 5". */
+:root{
+  --bg:#F3F5F4; --paper:#FFFFFF; --ink:#13201C; --muted:#5D6B66; --line:#DCE3E0;
+  --side:#10231E; --side-fg:#D9E6E1; --side-dim:#87A097; --side-hl:#1B3A32;
+  --accent:#0F7A63; --accent-soft:#DDF0EA; --amber:#C9820A; --amber-soft:#FBEFD6;
+  --bad:#C0453A; --bad-soft:#F8E1DE; --code:#0E1A17; --code-fg:#DDEBE6;
+  color-scheme:light;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --f-ui:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.7}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--side)}
+button{font-family:var(--f-ui)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100%}
+
+/* SIDEBAR */
+aside{background:var(--side);color:var(--side-fg);position:sticky;top:env(safe-area-inset-top,0px);height:calc(100vh - env(safe-area-inset-top,0px));overflow-y:auto;padding:28px 18px 28px max(18px,env(safe-area-inset-left,0px));font-family:var(--f-ui);display:flex;flex-direction:column;gap:22px}
+.sbhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.course-tag{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--side-dim)}
+.course-name{font-family:var(--f-display);font-weight:800;font-size:21px;line-height:1.2;margin:6px 0 0;color:#fff}
+.prog{display:grid;gap:8px}
+.prog-row{display:flex;justify-content:space-between;font-size:13px;color:var(--side-dim)}
+.prog-row b{color:var(--side-fg);font-weight:600;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--side-hl);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:6px;transition:width .4s}
+.toc{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.toc a{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;text-decoration:none;color:var(--side-fg);padding:9px 10px;border-radius:10px;font-size:14.5px;line-height:1.35}
+.toc a:hover{background:var(--side-hl)}
+.toc a.current{background:var(--side-hl);color:#fff}
+.toc .st{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--side-dim);display:grid;place-items:center;font-size:11.5px;color:var(--side-dim);font-weight:600}
+.toc a.current .st{border-color:var(--accent);color:var(--accent)}
+.toc a.done .st{background:var(--accent);border-color:var(--accent);color:var(--side)}
+.toc small{display:block;color:var(--side-dim);font-size:12px;margin-top:2px}
+.side-foot{margin-top:auto;font-size:12px;color:var(--side-dim);line-height:1.5}
+.reset{background:none;border:1px solid var(--side-hl);color:var(--side-dim);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;margin-top:8px}
+
+/* LANGUAGE TOGGLE */
+.langtog{display:inline-flex;background:var(--side-hl);border-radius:8px;padding:2px;flex:none}
+.langtog button{border:0;background:none;color:var(--side-dim);font-size:12.5px;font-weight:700;letter-spacing:.03em;padding:5px 10px;border-radius:6px;cursor:pointer;line-height:1}
+.langtog button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.mtop .langtog{background:rgba(255,255,255,.12)}
+.mtop .langtog button{color:var(--side-fg)}
+.mtop .langtog button[aria-pressed="true"]{background:var(--accent);color:#fff}
+
+/* MOBILE TOP */
+.mtop{display:none}
+
+/* MAIN */
+main{padding-block:44px 60px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.lesson{max-width:760px;margin:0 auto}
+.crumb{font-family:var(--f-ui);font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.crumb .time{background:var(--accent-soft);color:var(--accent);padding:2px 10px;border-radius:999px;font-weight:600;font-size:12px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(30px,4.2vw,42px);line-height:1.1;letter-spacing:-.01em;margin:10px 0 14px;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:700;font-size:23px;line-height:1.25;margin:38px 0 10px;text-wrap:balance}
+h3{font-family:var(--f-display);font-weight:700;font-size:18px;margin:0 0 6px}
+p{margin:0 0 14px}
+.intro{font-size:19px;color:var(--muted);margin-bottom:24px}
+strong{font-weight:600}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:0 0 6px}
+
+.goals{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 22px;font-family:var(--f-ui);font-size:15px}
+.goals h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.goals ul{margin:0;padding-left:20px;display:grid;gap:4px}
+
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:14px 18px;border-radius:0 12px 12px 0;margin:20px 0}
+.callout.warn{border-color:var(--amber);background:var(--amber-soft)}
+.callout.bad{border-color:var(--bad);background:var(--bad-soft)}
+.callout p:last-child{margin:0}
+.callout .lbl{font-family:var(--f-ui);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:4px}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0;font-size:16px}
+.box p{margin:0}
+.box .n{font-family:var(--f-mono);font-size:12px;color:var(--accent);display:block;margin-bottom:6px}
+
+.tbl{overflow-x:auto;margin:16px 0;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-ui);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;font-family:var(--f-ui);font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.t-ok{background:var(--accent-soft);color:var(--accent)} .t-warn{background:var(--amber-soft);color:var(--amber)} .t-bad{background:var(--bad-soft);color:var(--bad)}
+
+pre.code{background:var(--code);color:var(--code-fg);border-radius:12px;padding:16px 18px;font-family:var(--f-mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre-wrap;margin:12px 0 18px;position:relative}
+.code .c{color:#7E9A91} .code .y{color:#F0C36B} .code .g{color:#79D6B6} .code .r{color:#F28B82}
+.copy{position:absolute;top:10px;right:10px;font-size:12px;background:rgba(255,255,255,.1);color:var(--code-fg);border:0;border-radius:6px;padding:4px 10px;cursor:pointer}
+.copy:hover{background:rgba(255,255,255,.2)}
+
+figure{margin:20px 0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+figcaption{font-family:var(--f-ui);font-size:13px;color:var(--muted);margin-top:8px}
+svg text{font-family:var(--f-ui)}
+
+/* CHECK */
+.check{margin-top:40px;border:1.5px dashed var(--line);border-radius:16px;padding:20px 22px;background:var(--paper)}
+.check .ttl{font-family:var(--f-ui);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-weight:700}
+.q{margin-top:10px}
+.q > p{font-weight:600;margin-bottom:10px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;font-size:15px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;line-height:1.4}
+.opts button:hover{border-color:var(--accent)}
+.opts button.right{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.opts button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.fb{margin-top:10px;font-size:15px;color:var(--muted)}
+.q + .q{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+
+/* PAGER */
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:34px;padding-top:22px;border-top:1px solid var(--line);flex-wrap:wrap}
+.btn{font-size:15px;font-weight:600;border-radius:10px;padding:11px 18px;cursor:pointer;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[hidden]{display:none!important}
+
+.cert{text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:30px 22px;margin-top:30px}
+.cert .seal{width:64px;height:64px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;margin:0 auto 12px;font-size:28px;font-family:var(--f-ui)}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0;text-align:left;counter-reset:r}
+.rules div{counter-increment:r;background:var(--bg);border-radius:12px;padding:14px 16px 14px 50px;position:relative;font-size:15.5px}
+.rules div::before{content:counter(r);position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);font-family:var(--f-ui);font-weight:700;font-size:13px;display:grid;place-items:center}
+.src{font-family:var(--f-ui);font-size:13px;color:var(--muted);margin-top:30px}
+.src a{color:var(--accent)}
+
+article[data-lang]{display:none}
+article[data-lang].active{display:block}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sbhead .langtog{display:none}
+  .mtop{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--side);color:var(--side-fg);padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font-family:var(--f-ui)}
+  .mtop .t{font-weight:700;font-size:15px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+  .mtop .menuBtn{background:var(--side-hl);color:var(--side-fg);border:0;border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;flex:none}
+  aside{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);height:auto;z-index:40;transform:translateX(-102%);transition:transform .25s;padding-top:calc(24px + env(safe-area-inset-top,0px))}
+  aside.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+  main{padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+}
+@media (max-width:600px){
+  .grid2,.grid3,.rules{grid-template-columns:1fr}
+  body{font-size:16.5px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="mtop">
+  <span class="t" id="mtitle">Pentesting Android</span>
+  <div class="langtog" role="group" aria-label="Idioma / Language">
+    <button type="button" data-setlang="es" aria-pressed="true">ES</button>
+    <button type="button" data-setlang="en" aria-pressed="false">EN</button>
+  </div>
+  <button type="button" class="menuBtn" id="menuBtn" aria-controls="side" aria-expanded="false">Temario</button>
+</div>
+
+<div class="app">
+<aside id="side" aria-label="Temario del curso">
+  <div class="sbhead">
+    <div>
+      <div class="course-tag" data-es="Seguridad móvil · Android" data-en="Mobile security · Android">Seguridad móvil · Android</div>
+      <p class="course-name" data-es="Pentesting de aplicaciones Android" data-en="Android application pentesting">Pentesting de aplicaciones Android</p>
+    </div>
+    <div class="langtog" role="group" aria-label="Idioma / Language">
+      <button type="button" data-setlang="es" aria-pressed="true">ES</button>
+      <button type="button" data-setlang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+  <div class="prog">
+    <div class="prog-row"><span data-es="Tu progreso" data-en="Your progress">Tu progreso</span><b id="progTxt">0 de 9</b></div>
+    <div class="bar"><i id="progBar"></i></div>
+  </div>
+  <ol class="toc" id="toc"></ol>
+  <div class="side-foot">
+    <span data-es="Solo sobre apps y dispositivos para los que tengas autorización escrita. Tiempo total aproximado: 70 min." data-en="Only on apps and devices you have written authorization to test. Total time: about 70 min.">Solo sobre apps y dispositivos para los que tengas autorización escrita. Tiempo total aproximado: 70 min.</span>
+    <br><button class="reset" type="button" id="resetBtn" data-es="Reiniciar progreso" data-en="Reset progress">Reiniciar progreso</button>
+  </div>
+</aside>
+
+<main id="main">
+
+<!-- ================= ESPAÑOL ================= -->
+
+<!-- 0 · BIENVENIDA -->
+<article class="lesson active" data-lang="es" data-key="bienvenida" data-title="Bienvenida y metodología" data-time="6 min">
+  <div class="crumb"><span>Lección 0</span><span class="time">6 min</span></div>
+  <h1>De instalar una app a entender cómo se rompe</h1>
+  <p class="intro">Una app Android es un paquete que lleva código, recursos, permisos y puntos de entrada hacia otras apps y hacia la red. El pentesting consiste en abrir ese paquete, ejecutarlo en un entorno controlado y comprobar, de forma ordenada, qué protege bien y qué no.</p>
+
+  <div class="goals">
+    <h3>Al terminar este curso podrás</h3>
+    <ul>
+      <li>Montar un entorno de pruebas con ADB, un dispositivo rooteado, Frida y un proxy.</li>
+      <li>Obtener el APK, decompilarlo y revisar el manifiesto, los secretos y el almacenamiento.</li>
+      <li>Atacar los componentes exportados con Drozer y abusar de deep links.</li>
+      <li>Interceptar el tráfico y saltar el SSL pinning.</li>
+      <li>Usar Frida y Objection para modificar la app en ejecución.</li>
+      <li>Reconocer las vulnerabilidades más comunes y las herramientas que las encuentran.</li>
+    </ul>
+  </div>
+
+  <div class="callout bad"><span class="lbl">Antes de nada · uso autorizado</span><p>Todas las técnicas de este curso son para <strong>pruebas autorizadas</strong>: tus propias apps, laboratorios diseñados para ello (apps deliberadamente vulnerables) o encargos con permiso por escrito del dueño. Analizar, modificar o interceptar una app ajena sin autorización es ilegal en la mayoría de los países. Rootear un dispositivo o instalar APKs de terceros también conlleva riesgos de seguridad; usa un equipo dedicado a pruebas.</p></div>
+
+  <h2>Las cuatro fases del método</h2>
+  <p>HackTricks organiza el pentesting de Android en cuatro bloques. El curso sigue ese mismo orden, porque cada fase alimenta a la siguiente.</p>
+  <figure>
+    <svg viewBox="0 0 640 120" width="100%" role="img" aria-label="Cuatro fases: preparación, análisis estático, análisis dinámico y herramientas automáticas">
+      <g font-size="12.5" text-anchor="middle">
+        <rect x="8" y="34" width="140" height="52" rx="12" fill="var(--accent-soft)"/><text x="78" y="58" font-weight="700" fill="var(--accent)">1 · Preparación</text><text x="78" y="76" fill="var(--muted)">ADB, APK, entorno</text>
+        <rect x="166" y="34" width="140" height="52" rx="12" fill="var(--accent-soft)"/><text x="236" y="58" font-weight="700" fill="var(--accent)">2 · Estático</text><text x="236" y="76" fill="var(--muted)">Leer el código</text>
+        <rect x="324" y="34" width="140" height="52" rx="12" fill="var(--accent-soft)"/><text x="394" y="58" font-weight="700" fill="var(--accent)">3 · Dinámico</text><text x="394" y="76" fill="var(--muted)">Ejecutar y hookear</text>
+        <rect x="482" y="34" width="150" height="52" rx="12" fill="var(--amber-soft)"/><text x="557" y="58" font-weight="700" fill="var(--amber)">4 · Automático</text><text x="557" y="76" fill="var(--muted)">MobSF y otras</text>
+      </g>
+      <path d="M150 60 H164 M308 60 H322 M466 60 H480" stroke="var(--line)" stroke-width="2"/>
+    </svg>
+    <figcaption>El análisis estático apunta dónde mirar; el dinámico confirma qué es explotable de verdad. Las herramientas automáticas aceleran, pero no sustituyen la revisión manual.</figcaption>
+  </figure>
+
+  <h2>Qué hace peligrosa a una app</h2>
+  <p>La superficie de ataque de Android gira en torno a un puñado de componentes. Conviene tenerlos en la cabeza desde el principio:</p>
+  <div class="grid2">
+    <div class="box"><span class="n">PUNTOS DE ENTRADA</span><h3>Activities, Services, Receivers</h3><p>Si están <strong>exportados</strong>, otras apps pueden invocarlos. Son la puerta más directa.</p></div>
+    <div class="box"><span class="n">DATOS</span><h3>Content Providers, almacenamiento</h3><p>Exponen o guardan datos: bases SQLite, ficheros, preferencias.</p></div>
+    <div class="box"><span class="n">ENLACES</span><h3>Intents, deep links, URL schemes</h3><p>Entradas externas que, si no se validan, llevan a datos ajenos o a redirecciones.</p></div>
+    <div class="box"><span class="n">BASE</span><h3>Permisos y sandbox</h3><p>Cada app corre aislada; los fallos suelen estar en lo que la propia app abre al exterior.</p></div>
+  </div>
+
+  <div class="check">
+    <span class="ttl">Comprueba lo aprendido</span>
+    <div class="q" data-a="1" data-why="El análisis estático señala dónde mirar leyendo el código; el dinámico ejecuta la app para confirmar qué es realmente explotable.">
+      <p>¿Para qué sirve el análisis dinámico frente al estático?</p>
+      <div class="opts"><button type="button">Para decompilar el APK más rápido</button><button type="button">Para ejecutar la app y confirmar qué de lo detectado es explotable de verdad</button><button type="button">Para sustituir por completo la revisión manual del código</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+</article>
+
+<!-- 1 · ADB Y APK -->
+<article class="lesson" data-lang="es" data-key="l1" data-title="ADB y obtención del APK" data-time="8 min">
+  <div class="crumb"><span>Lección 1 · Preparación</span><span class="time">8 min</span></div>
+  <h1>ADB y cómo conseguir el APK</h1>
+  <p class="intro">Antes de analizar nada necesitas hablar con el dispositivo y tener el APK en tu máquina. <strong>ADB</strong> (Android Debug Bridge) es la herramienta base para lo primero.</p>
+
+  <h2>Qué hace ADB</h2>
+  <p>ADB conecta con el dispositivo —físico o emulado— por USB o por red, y te deja copiar archivos, instalar y desinstalar apps, ejecutar comandos de shell, hacer backups y leer logs. Es el punto de partida de casi todo lo dinámico.</p>
+  <div class="callout"><span class="lbl">Smali</span><p>A veces conviene decompilar el APK, modificar su código <strong>Smali</strong> (por ejemplo para revelar una contraseña ofuscada o saltar una comprobación), recompilarlo y reinstalarlo. Es la alternativa "estática" a la instrumentación dinámica con Frida.</p></div>
+
+  <h2>Obtener el APK</h2>
+  <p>Hay dos caminos: descargarlo de un repositorio o extraerlo de un dispositivo donde ya esté instalado.</p>
+
+  <h3>Descargar de un repositorio</h3>
+  <p>Fuentes habituales: APKPure, APKMirror, APKCombo, apkd o apk-downloader. La herramienta <strong>justapk</strong> (Python 3.11+) prueba varias fuentes en cadena:</p>
+<pre class="code"><button class="copy" type="button">Copiar</button>justapk download &lt;paquete&gt;
+justapk search telegram
+justapk convert app.xapk -o output/   <span class="c"># une splits y firma con clave debug</span></pre>
+
+  <h3>Extraer de un dispositivo</h3>
+<pre class="code"><button class="copy" type="button">Copiar</button>adb shell pm list packages
+adb shell pm path com.android.insecurebankv2
+adb pull /data/app/com.android.insecurebankv2-.../base.apk</pre>
+
+  <div class="callout warn"><span class="lbl">Ojo con los split APKs</span><p>Muchas apps modernas se distribuyen partidas en varios APKs (base + configuración + densidad). Si solo sacas <code>base.apk</code> te faltará código. Hay que unir todos los splits antes de analizar.</p></div>
+  <p>Unir splits con <strong>APKEditor</strong> y volver a firmar con <strong>uber-apk-signer</strong>:</p>
+<pre class="code"><button class="copy" type="button">Copiar</button>mkdir splits
+adb shell pm path &lt;pkg&gt; | cut -d ':' -f 2 | xargs -n1 -i adb pull {} splits
+java -jar APKEditor.jar m -i splits/ -o merged.apk
+java -jar uber-apk-signer.jar -a merged.apk --allowResign -o merged_signed</pre>
+
+  <div class="callout"><span class="lbl">Dato útil</span><p><strong>Jezail</strong> es un toolkit para dispositivos rooteados que levanta una web UI y una API REST en el puerto 8080 (<code>adb install -g -r jezail.apk</code> y luego <code>adb forward tcp:8080 tcp:8080</code>).</p></div>
+
+  <div class="check">
+    <span class="ttl">Comprueba lo aprendido</span>
+    <div class="q" data-a="2" data-why="Las apps modernas se reparten en varios APKs; con solo base.apk falta código, así que hay que reunir todos los splits y firmarlos (APKEditor + uber-apk-signer).">
+      <p>Haces <code>adb pull</code> del <code>base.apk</code> de una app, pero al decompilar faltan clases. ¿Qué pasa?</p>
+      <div class="opts"><button type="button">El APK está cifrado y no se puede abrir</button><button type="button">ADB no tiene permisos; hace falta root</button><button type="button">Es un split APK: faltan los demás splits, hay que unirlos y firmarlos</button><button type="button">El decompilador está desactualizado</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+</article>
+
+<!-- 2 · ESTATICO -->
+<article class="lesson" data-lang="es" data-key="l2" data-title="Análisis estático" data-time="10 min">
+  <div class="crumb"><span>Lección 2 · Estático</span><span class="time">10 min</span></div>
+  <h1>Análisis estático: leer la app</h1>
+  <p class="intro">Decompilas el APK con <strong>jadx</strong> o <strong>apktool</strong> y lees el código Java y los recursos. El objetivo es encontrar qué revela la app sin ejecutarla: secretos, configuración insegura y datos mal guardados.</p>
+
+  <div class="callout warn"><span class="lbl">APKs malformados a propósito</span><p>Algunos APKs maliciosos rompen las cabeceras ZIP o el <code>AndroidManifest.xml</code> binario para que <code>unzip</code>, apktool o jadx fallen, mientras Android sí los instala. Si un APK "parece vacío", compáralo con varias herramientas (<code>unzip -l</code>, <code>zipinfo -v</code>, jadx, <code>apktool d</code>) y normalízalo con <strong>MalFixer</strong> antes de seguir.</p></div>
+
+  <h2>Buscar información interesante</h2>
+  <div class="grid3">
+    <div class="box"><span class="n">STRINGS</span><p>Contraseñas, URLs, API keys, tokens, UUID de Bluetooth, credenciales de admin o backdoors.</p></div>
+    <div class="box"><span class="n">FIREBASE</span><p>Comprobar si las URLs de Firebase están mal configuradas (bases de datos abiertas).</p></div>
+    <div class="box"><span class="n">SECRETOS</span><p><strong>APKLeaks</strong> busca claves, URLs ocultas y subdominios de forma automática.</p></div>
+  </div>
+
+  <h2>El manifiesto: qué revisar y por qué</h2>
+  <p>El <code>AndroidManifest.xml</code> es el mapa de la superficie de ataque. Estos son los puntos clave:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Punto a revisar</th><th>Por qué importa</th></tr></thead>
+    <tbody>
+      <tr><td><code>android:debuggable="true"</code></td><td>Permite adjuntar un depurador y explotar la app</td></tr>
+      <tr><td><code>android:allowBackup</code></td><td>Si no es <code>false</code>, los datos se extraen con <code>adb backup</code></td></tr>
+      <tr><td><code>networkSecurityConfig</code></td><td>Define pins de certificados y si se permite HTTP en claro</td></tr>
+      <tr><td>Activities y Services exportados</td><td>Superficie de ataque desde otras apps</td></tr>
+      <tr><td>Content Providers y FileProviders</td><td>Posible acceso o modificación no autorizada de datos</td></tr>
+      <tr><td>Broadcast Receivers y URL schemes</td><td>Entradas externas que pueden no validarse</td></tr>
+      <tr><td>min / targetSdkVersion</td><td>Soportar versiones antiguas hereda sus fallos</td></tr>
+    </tbody>
+  </table></div>
+  <p>En <code>strings.xml</code> suelen aparecer API keys, esquemas personalizados y notas de desarrollo.</p>
+
+  <h2>Almacenamiento inseguro</h2>
+  <div class="grid2">
+    <div class="box"><span class="n">INTERNO</span><p>Buscar <code>MODE_WORLD_READABLE</code> / <code>MODE_WORLD_WRITABLE</code>. Datos en claro en <code>/data/data/&lt;pkg&gt;/shared_prefs/</code> y <code>/databases/</code>.</p></div>
+    <div class="box"><span class="n">EXTERNO</span><p><code>/sdcard</code> es legible por cualquiera: no debe guardar datos sensibles ni código para carga dinámica sin firma verificada.</p></div>
+  </div>
+
+  <h2>Criptografía y TLS rotos</h2>
+  <ul>
+    <li>Aceptar todos los certificados (p. ej. <code>ALLOW_ALL_HOSTNAME_VERIFIER</code>).</li>
+    <li>Claves hardcodeadas o derivadas de forma predecible.</li>
+    <li>Algoritmos obsoletos: RC4, MD4, MD5, SHA-1; contraseñas sin KDF con sal.</li>
+  </ul>
+
+  <h2>Funciones y marcos a vigilar</h2>
+  <p>Busca llamadas peligrosas: <code>Runtime.exec()</code>, <code>ProcessBuilder()</code>, <code>system()</code> nativo, <code>sendTextMessage</code>, métodos <code>native</code> y <code>System.loadLibrary</code>. Si la app usa un framework multiplataforma, el código vive en otro sitio:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Framework</th><th>Dónde está el código</th></tr></thead>
+    <tbody>
+      <tr><td>React Native</td><td>En el bundle JS: <code>index.android.bundle</code></td></tr>
+      <tr><td>Xamarin</td><td>Código C# dentro de las DLLs</td></tr>
+      <tr><td>Flutter</td><td>Usa su propia pila TLS (BoringSSL); requiere técnicas específicas</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><span class="lbl">Automatizar lo estático</span><p><strong>mariana-trench</strong> (Meta) busca flujos de <em>sources</em> (entrada controlada por el usuario) a <em>sinks</em> (operaciones peligrosas) según reglas. <strong>APKiD</strong> identifica compilador, packer y ofuscador.</p></div>
+
+  <div class="check">
+    <span class="ttl">Comprueba lo aprendido</span>
+    <div class="q" data-a="0" data-why="allowBackup distinto de false permite extraer los datos de la app con adb backup, incluso sin root.">
+      <p>En el manifiesto ves <code>android:allowBackup="true"</code>. ¿Qué implica?</p>
+      <div class="opts"><button type="button">Los datos de la app se pueden extraer con adb backup</button><button type="button">La app no se puede depurar</button><button type="button">Solo permite copias de seguridad cifradas</button><button type="button">No tiene impacto de seguridad</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="1" data-why="En React Native la lógica va en el bundle de JavaScript (index.android.bundle), no en el Smali/Java clásico.">
+      <p>Decompilas una app React Native y apenas hay lógica en el código Java. ¿Dónde la buscas?</p>
+      <div class="opts"><button type="button">En las DLLs de C#</button><button type="button">En el bundle de JavaScript (index.android.bundle)</button><button type="button">En el AndroidManifest.xml</button><button type="button">En la pila BoringSSL</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+</article>
+
+<!-- 3 · ENTORNO DINAMICO -->
+<article class="lesson" data-lang="es" data-key="l3" data-title="Entorno de pruebas dinámico" data-time="9 min">
+  <div class="crumb"><span>Lección 3 · Dinámico</span><span class="time">9 min</span></div>
+  <h1>Montar el entorno dinámico</h1>
+  <p class="intro">Para el análisis dinámico necesitas un dispositivo —idealmente rooteado, emulado o físico— con la CA de Burp, Drozer y Frida instalados. Aquí decides dónde correr la app.</p>
+
+  <h2>Dónde ejecutar la app</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Opción</th><th>Notas</th></tr></thead>
+    <tbody>
+      <tr><td>Appetize.io (online)</td><td>Sube y ejecuta APKs, ve logs y conecta por ADB (y por tanto Drozer y Frida)</td></tr>
+      <tr><td>Android Studio AVD</td><td>Imágenes x86 recientes ejecutan binarios ARM</td></tr>
+      <tr><td>Genymotion</td><td>Versión personal gratuita; mejor con VirtualBox; modo bridge si atacas desde otra VM</td></tr>
+      <tr><td>Nox</td><td><span class="tag t-bad">No soporta Frida ni Drozer</span></td></tr>
+      <tr><td>Dispositivo físico</td><td>Activa Opciones de desarrollador (pulsa 7 veces "Número de compilación"); lo ideal es rootearlo</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><span class="lbl">Root con Magisk (recomendado en Pixel)</span><p>Parchea <code>boot.img</code> con Magisk y flashea por fastboot. Usa <strong>Zygisk + DenyList</strong> (o LSPosed/Shamiko) para ocultar el root, y guarda el <code>boot.img</code> original para las OTA. <code>scrcpy</code> te deja ver la pantalla en el PC.</p></div>
+  <p><strong>Consejo de la guía:</strong> primero usa la app para entender qué hace, idealmente con <strong>MobSF</strong> (dinámico) + <code>pidcat</code>, para que MobSF capture datos mientras exploras.</p>
+
+  <h2>Fugas de datos no intencionadas</h2>
+  <div class="grid2">
+    <div class="box"><span class="n">LOGS</span><p><code>adb logcat</code> o <code>pidcat</code>. Una app no debe registrar datos sensibles.</p></div>
+    <div class="box"><span class="n">PORTAPAPELES</span><p>Otras apps pueden leerlo; los campos sensibles (tarjetas) deberían bloquear copiar/pegar.</p></div>
+    <div class="box"><span class="n">CRASH LOGS</span><p>Si se envían por red deben ir cifrados.</p></div>
+    <div class="box"><span class="n">ANALÍTICA</span><p>Interceptar el tráfico y ver si se mandan datos sensibles a SDKs de terceros.</p></div>
+  </div>
+
+  <h2>Bases de datos y memoria</h2>
+  <p>Revisa <code>/data/data/&lt;pkg&gt;/databases/</code> con <code>sqlite3</code> (<code>.tables</code>, <code>.schema &lt;tabla&gt;</code>). Si la base está cifrada pero la contraseña vive en la app, sigue siendo vulnerabilidad. Para la memoria, <strong>Fridump3</strong> vuelca el proceso y luego buscas con <code>strings * | grep</code>. Las capturas en segundo plano se guardan en <code>/data/system_ce/0/snapshots</code>; las pantallas sensibles deben usar <code>FLAG_SECURE</code>.</p>
+
+  <h2>Atacar componentes con Drozer</h2>
+  <p><strong>Drozer</strong> se comporta como una app más y usa IPC para atacar a otras:</p>
+<pre class="code"><button class="copy" type="button">Copiar</button>adb install drozer.apk
+adb forward tcp:31415 tcp:31415
+dz&gt; run app.package.attacksurface com.mwr.example.sieve
+dz&gt; run app.activity.info -a com.mwr.example.sieve
+dz&gt; run app.activity.start --component com.mwr.example.sieve com.mwr.example.sieve.PWList
+dz&gt; run app.provider.info -a com.mwr.example.sieve
+dz&gt; run app.package.debuggable</pre>
+  <div class="tbl"><table>
+    <thead><tr><th>Componente</th><th>Qué probar</th></tr></thead>
+    <tbody>
+      <tr><td>Activity exportada</td><td>Saltar autenticación abriendo pantallas internas; fuga vía <code>setResult</code>; tapjacking</td></tr>
+      <tr><td>Content Provider</td><td>Extraer datos, SQL injection, path traversal</td></tr>
+      <tr><td>Service exportado</td><td>Enviar mensajes para obtener datos o saltar autenticación</td></tr>
+      <tr><td>Broadcast Receiver</td><td>Mensajes manipulados que disparan acciones (p. ej. enviar SMS)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Lanzar una activity exportada sin Drozer: <code>adb shell am start -n com.example.demo/com.example.test.MainActivity</code>.</p>
+
+  <h2>Deep links y URL schemes</h2>
+<pre class="code"><button class="copy" type="button">Copiar</button>adb shell am start -a android.intent.action.VIEW \
+  -d "scheme://hostname/path?param=value" [paquete]</pre>
+  <p>El código ejecutado está en la activity destino, en <code>onNewIntent</code>. No deben recibir datos sensibles por parámetros (otra app puede registrar el mismo esquema y robarlos), y los parámetros de la ruta pueden permitir path traversal, open redirect o account takeover. Revisa <code>/.well-known/assetlinks.json</code> para App Links.</p>
+
+  <div class="check">
+    <span class="ttl">Comprueba lo aprendido</span>
+    <div class="q" data-a="2" data-why="Drozer se instala como una app y, vía IPC, ataca los componentes exportados (activities, providers, services, receivers) de otras apps.">
+      <p>¿Para qué se usa Drozer en el análisis dinámico?</p>
+      <div class="opts"><button type="button">Para decompilar el APK a Java</button><button type="button">Para interceptar el tráfico HTTPS</button><button type="button">Para atacar, vía IPC, los componentes exportados de otras apps</button><button type="button">Para volcar la memoria del proceso</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="0" data-why="Un deep link que lleva credenciales como parámetros puede ser capturado por otra app que registre el mismo esquema; los datos sensibles no deben viajar así.">
+      <p>Una app recibe la contraseña del usuario como parámetro en un deep link. ¿Por qué es un problema?</p>
+      <div class="opts"><button type="button">Otra app puede registrar el mismo esquema y robar esos datos</button><button type="button">Los deep links no funcionan en Android moderno</button><button type="button">Obliga a usar HTTP en claro</button><button type="button">No es un problema si la app está firmada</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+</article>
+
+<!-- 4 · TRAFICO Y PINNING -->
+<article class="lesson" data-lang="es" data-key="l4" data-title="Tráfico y SSL pinning" data-time="9 min">
+  <div class="crumb"><span>Lección 4 · Red</span><span class="time">9 min</span></div>
+  <h1>Interceptar el tráfico y saltar el pinning</h1>
+  <p class="intro">Los fallos típicos de transporte son no verificar certificados, cifrados débiles en el handshake TLS y canales mixtos (login por HTTPS y el resto por HTTP, filtrando cookies). Para verlos, pones un proxy en medio.</p>
+
+  <h2>Proxy y CA de sistema</h2>
+  <p>Apuntar el dispositivo al proxy (en emulador <code>10.0.2.2:8080</code>; para quitarlo, <code>:0</code>):</p>
+<pre class="code"><button class="copy" type="button">Copiar</button>adb shell settings put global http_proxy &lt;IP&gt;:8080</pre>
+  <div class="callout warn"><span class="lbl">Desde API 24</span><p>Las apps ya <strong>no confían</strong> en las CAs de usuario por defecto. Hay que instalar la CA de Burp como <strong>CA de sistema</strong>:</p></div>
+<pre class="code"><button class="copy" type="button">Copiar</button>openssl x509 -inform DER -in burp_cacert.der -out burp_cacert.pem
+CERTHASHNAME="`openssl x509 -inform PEM -subject_hash_old -in burp_cacert.pem | head -1`.0"
+mv burp_cacert.pem $CERTHASHNAME
+adb root &amp;&amp; adb remount
+adb push $CERTHASHNAME /sdcard/
+adb shell mv /sdcard/$CERTHASHNAME /system/etc/security/cacerts/
+adb shell chmod 644 /system/etc/security/cacerts/$CERTHASHNAME
+adb reboot</pre>
+  <div class="tbl"><table>
+    <thead><tr><th>Situación</th><th>Solución</th></tr></thead>
+    <tbody>
+      <tr><td><code>/system</code> de solo lectura</td><td>Módulo de Magisk <strong>MagiskTrustUserCerts</strong></td></tr>
+      <tr><td>Android 14+ (CAs en APEX, inmutable)</td><td>Bind-mount con tmpfs en los namespaces de Zygote, o <strong>AlwaysTrustUserCerts</strong></td></tr>
+      <tr><td>Sin root</td><td>Parchear el <code>network_security_config</code> del APK</td></tr>
+      <tr><td>Flutter</td><td>Ignora el almacén del sistema (BoringSSL); técnica propia</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Detectar el pinning de forma estática</h2>
+  <p><strong>SSLPinDetect</strong> decompila a Smali y busca patrones de pinning (OkHttp <code>CertificatePinner</code>, <code>X509TrustManager.checkServerTrusted</code>, <code>SSLContext.init</code> con TrustManagers propios, pins en el XML), indicando ruta y línea. Sirve para planificar dónde poner hooks de Frida antes de la prueba dinámica.</p>
+<pre class="code"><button class="copy" type="button">Copiar</button>python sslpindetect.py -f app.apk -a apktool.jar -v</pre>
+
+  <h2>Saltar el SSL pinning</h2>
+  <div class="grid2">
+    <div class="box"><span class="n">SIN ROOT</span><h3>apk-mitm</h3><p>Parchea el APK automáticamente. Hay que reinstalar y no siempre funciona.</p></div>
+    <div class="box"><span class="n">EN EJECUCIÓN</span><h3>Frida</h3><p>Scripts de bypass que desactivan la verificación en caliente.</p></div>
+    <div class="box"><span class="n">UN COMANDO</span><h3>Objection</h3><p><code>android sslpinning disable</code> arranca la app ya parcheada.</p></div>
+    <div class="box"><span class="n">AUTOMÁTICO</span><h3>MobSF dinámico</h3><p>Aplica el bypass solo. Si aún falta tráfico, redirígelo con <code>iptables</code>.</p></div>
+  </div>
+  <p>Una vez interceptado el tráfico, el trabajo continúa: hay que probar el <strong>backend</strong> con las vulnerabilidades web habituales.</p>
+
+  <div class="check">
+    <span class="ttl">Comprueba lo aprendido</span>
+    <div class="q" data-a="1" data-why="Desde API 24 las apps ignoran las CAs de usuario, así que la CA del proxy debe instalarse como CA de sistema (o parchear el network security config / usar un módulo de Magisk).">
+      <p>Instalaste la CA de Burp como CA de usuario pero la app no manda tráfico al proxy. ¿Por qué?</p>
+      <div class="opts"><button type="button">El proxy está apagado</button><button type="button">Desde API 24 las apps no confían en CAs de usuario; debe ser CA de sistema</button><button type="button">Falta rootear el dispositivo para usar un proxy</button><button type="button">Burp no soporta HTTPS</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="0" data-why="SSLPinDetect es estático: busca en el Smali los patrones de pinning e indica dónde están, útil para planificar los hooks dinámicos.">
+      <p>¿Qué aporta SSLPinDetect antes de la prueba dinámica?</p>
+      <div class="opts"><button type="button">Localiza en el código dónde está el pinning para planificar los hooks</button><button type="button">Desactiva el pinning en caliente</button><button type="button">Instala la CA de sistema</button><button type="button">Intercepta el tráfico de Flutter</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+</article>
+
+<!-- 5 · FRIDA Y OBJECTION -->
+<article class="lesson" data-lang="es" data-key="l5" data-title="Frida y Objection" data-time="9 min">
+  <div class="crumb"><span>Lección 5 · Instrumentación</span><span class="time">9 min</span></div>
+  <h1>Frida y Objection</h1>
+  <p class="intro">Según la guía, <strong>Frida</strong> es imprescindible: te enganchas a una app en ejecución y <em>hookeas</em> métodos para cambiar su comportamiento, leer o modificar valores y ejecutar código propio. <strong>Objection</strong> automatiza Frida con comandos listos.</p>
+
+  <h2>Poner en marcha Frida</h2>
+<pre class="code"><button class="copy" type="button">Copiar</button>pip install frida-tools
+adb root
+adb push frida-server-&lt;ver&gt;-android-&lt;arch&gt; /data/local/tmp/frida-server
+adb shell chmod 755 /data/local/tmp/frida-server
+adb shell /data/local/tmp/frida-server &amp;
+frida-ps -Uai                          <span class="c"># listar apps</span>
+frida -U -f &lt;pkg&gt; -l script.js         <span class="c"># lanzar la app con un script</span>
+frida -U -n &lt;pkg&gt;                      <span class="c"># adjuntarse a un proceso</span></pre>
+  <div class="callout"><span class="lbl">Sin root</span><p>Se puede inyectar <strong>Frida Gadget</strong> parcheando el APK: <code>objection patchapk -s app.apk</code>. Para apps con splits, <code>objection signapk</code> + <code>adb install-multiple</code>.</p></div>
+
+  <h2>Objection: comandos más útiles</h2>
+<pre class="code"><button class="copy" type="button">Copiar</button>pip3 install objection
+objection -n &lt;pkg&gt; start
+objection -n &lt;pkg&gt; start --startup-command "android sslpinning disable"</pre>
+  <div class="tbl"><table>
+    <thead><tr><th>Objetivo</th><th>Comando</th></tr></thead>
+    <tbody>
+      <tr><td>Desactivar SSL pinning</td><td><code>android sslpinning disable</code></td></tr>
+      <tr><td>Saltar / simular detección de root</td><td><code>android root disable</code> / <code>simulate</code></td></tr>
+      <tr><td>Listar componentes</td><td><code>android hooking list activities</code></td></tr>
+      <tr><td>Buscar clases y métodos</td><td><code>android hooking search classes &lt;pkg&gt;</code></td></tr>
+      <tr><td>Ver llamadas a un método</td><td><code>android hooking watch class_method &lt;clase.método&gt; --dump-args --dump-return</code></td></tr>
+      <tr><td>Inspeccionar el heap</td><td><code>android heap search instances &lt;clase&gt;</code></td></tr>
+      <tr><td>Keystore</td><td><code>android keystore list</code></td></tr>
+      <tr><td>Permitir capturas</td><td><code>android ui FLAG_SECURE false</code></td></tr>
+      <tr><td>Proxy solo para la app</td><td><code>android proxy set &lt;IP&gt; 8080</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>MobSF como interfaz de Frida</h2>
+  <p>En el análisis dinámico de MobSF, "Start Instrumentation" carga scripts que saltan pinning, root y depurador, y monitorizan APIs. Tiene módulos para enumerar clases cargadas, capturar strings y, muy útil, <strong>capturar comparaciones de strings</strong> (para ver contraseñas comparadas). Puedes cargar scripts propios con <code>send()</code>.</p>
+
+  <div class="callout warn"><span class="lbl">Apps que se defienden</span><p>Las apps sensibles (banca) suelen detectar root, emulador y Frida. Por eso Objection ofrece <code>android root simulate</code> y existen cargadores como <strong>linjector</strong> (cargan Frida sin <code>ptrace</code> para evitar detecciones anti-Frida).</p></div>
+
+  <div class="check">
+    <span class="ttl">Comprueba lo aprendido</span>
+    <div class="q" data-a="1" data-why="Frida es instrumentación dinámica: engancha métodos de la app en ejecución para leer/cambiar valores o ejecutar código, no toca el binario en disco.">
+      <p>¿Qué permite Frida que no da el análisis estático?</p>
+      <div class="opts"><button type="button">Decompilar el APK a Java legible</button><button type="button">Hookear métodos de la app en ejecución para leer o cambiar su comportamiento</button><button type="button">Firmar APKs modificados</button><button type="button">Instalar la CA de sistema</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="2" data-why="Objection, sobre Frida, permite patchear el APK con el Gadget (objection patchapk), de modo que no hace falta root para instrumentar.">
+      <p>El dispositivo no está rooteado. ¿Cómo instrumentas la app con Frida?</p>
+      <div class="opts"><button type="button">Es imposible sin root</button><button type="button">Usando únicamente adb logcat</button><button type="button">Inyectando el Frida Gadget con objection patchapk</button><button type="button">Instalando Nox</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+</article>
+
+<!-- 6 · VULNERABILIDADES -->
+<article class="lesson" data-lang="es" data-key="l6" data-title="Vulnerabilidades comunes" data-time="8 min">
+  <div class="crumb"><span>Lección 6 · Catálogo</span><span class="time">8 min</span></div>
+  <h1>Vulnerabilidades comunes</h1>
+  <p class="intro">Esta es la tabla de referencia del curso: las vulnerabilidades que aparecen una y otra vez en apps Android, con la forma rápida de detectar cada una.</p>
+
+  <div class="tbl"><table>
+    <thead><tr><th>Vulnerabilidad</th><th>Cómo detectarla</th></tr></thead>
+    <tbody>
+      <tr><td>Secretos hardcodeados / Firebase abierto</td><td>Strings, <code>strings.xml</code>, APKLeaks, probar la URL de Firebase</td></tr>
+      <tr><td>App depurable o con backup habilitado</td><td>Manifest: <code>debuggable</code>, <code>allowBackup</code></td></tr>
+      <tr><td>Componentes exportados sin protección</td><td>Manifest + Drozer <code>attacksurface</code></td></tr>
+      <tr><td>Content Provider con SQLi o path traversal</td><td>Drozer, consultas manipuladas</td></tr>
+      <tr><td>Intent injection</td><td>Componentes proxy que reenvían Intents recibidos; <code>Intent.parseUri</code> en WebView</td></tr>
+      <tr><td>Deep links inseguros</td><td>Revisar <code>intent-filter</code> y <code>onNewIntent</code></td></tr>
+      <tr><td>Tapjacking / task hijacking</td><td><code>filterTouchesWhenObscured</code>, <code>launchMode</code> + <code>taskAffinity</code></td></tr>
+      <tr><td>Almacenamiento en claro</td><td><code>shared_prefs</code>, <code>databases</code>, externo, world-readable</td></tr>
+      <tr><td>Fugas por logs, portapapeles, snapshots</td><td><code>logcat</code>/<code>pidcat</code>, <code>/data/system_ce/0/snapshots</code></td></tr>
+      <tr><td>TLS roto o sin pinning</td><td>Interceptar sin instalar la CA; SSLPinDetect</td></tr>
+      <tr><td>Criptografía débil o claves hardcodeadas</td><td>Buscar MD5, SHA-1, RC4, claves en el código</td></tr>
+      <tr><td>Datos sensibles en memoria o Keystore</td><td>Fridump3, scripts de Keystore</td></tr>
+      <tr><td>WebViews inseguras</td><td><code>setJavaScriptEnabled</code>, <code>setAllowFileAccess</code>, <code>@JavascriptInterface</code></td></tr>
+      <tr><td>Actualizaciones in-app inseguras</td><td>Verificación de firma del APK descargado</td></tr>
+      <tr><td>Ejecución de código</td><td><code>Runtime.exec</code>, carga dinámica de DEX/código nativo</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Tapjacking y task hijacking</h2>
+  <div class="grid2">
+    <div class="box"><span class="n">TAPJACKING</span><p>Una app superpone una capa (transparente o parcial) y el usuario pulsa sin saberlo controles de la app víctima. Probar sobre activities exportadas y pantallas de confirmación.</p></div>
+    <div class="box"><span class="n">TASK HIJACKING</span><p>Una activity con <code>launchMode="singleTask"</code> sin <code>taskAffinity</code> puede ser suplantada por una app que se lanza antes y "secuestra" la tarea.</p></div>
+  </div>
+
+  <div class="callout warn"><span class="lbl">Matiz importante</span><p>Un "bypass de autorización" no siempre es una vulnerabilidad: depende de qué expone realmente el componente. Un pentester serio verifica el impacto antes de reportar.</p></div>
+
+  <div class="check">
+    <span class="ttl">Comprueba lo aprendido</span>
+    <div class="q" data-a="1" data-why="Un componente que recibe un Intent y lo reenvía a startActivity/sendBroadcast es el equivalente móvil de un open redirect: el Intent injection.">
+      <p>Una activity exportada recibe un Intent de otra app y lo reenvía tal cual a <code>startActivity</code>. ¿Qué clase de fallo es?</p>
+      <div class="opts"><button type="button">Tapjacking</button><button type="button">Intent injection (equivalente a un open redirect)</button><button type="button">SQL injection</button><button type="button">SSL pinning</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="2" data-why="Una WebView con JavaScript habilitado y un @JavascriptInterface expuesto puede dar a una web el control de métodos nativos de la app.">
+      <p>¿Qué combinación hace peligrosa a una WebView?</p>
+      <div class="opts"><button type="button">Usar HTTPS y una CA de sistema</button><button type="button">Tener el manifiesto con targetSdk alto</button><button type="button"><code>setJavaScriptEnabled</code> + un <code>@JavascriptInterface</code> expuesto</button><button type="button">Cargar solo recursos locales firmados</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+</article>
+
+<!-- 7 · HERRAMIENTAS AUTOMATICAS -->
+<article class="lesson" data-lang="es" data-key="l7" data-title="Herramientas automáticas" data-time="6 min">
+  <div class="crumb"><span>Lección 7 · Automatización</span><span class="time">6 min</span></div>
+  <h1>Herramientas automáticas</h1>
+  <p class="intro"><strong>MobSF</strong> es la herramienta central que recomienda la guía; el resto complementa el análisis estático o la desofuscación. Aceleran, pero el criterio sigue siendo tuyo.</p>
+
+  <h2>MobSF</h2>
+<pre class="code"><button class="copy" type="button">Copiar</button>docker pull opensecurity/mobile-security-framework-mobsf
+docker run -it -p 8000:8000 opensecurity/mobile-security-framework-mobsf:latest</pre>
+  <div class="grid2">
+    <div class="box"><span class="n">ESTÁTICO</span><p>Analiza APK, IPA, APPX y ZIPs de código fuente; compara análisis e integra VirusTotal.</p></div>
+    <div class="box"><span class="n">DINÁMICO</span><p>Requiere MobSF y Genymotion en el host (no en VM/Docker). Vuelca URLs, logs, portapapeles, capturas, SQLite y XML; captura HTTPS; prueba activities exportadas; usa Frida.</p></div>
+  </div>
+  <p>Trae una shell integrada (<code>activities</code>, <code>exported_activities</code>, <code>services</code>, <code>receivers</code>) y <strong>HTTPTools</strong>, que reenvía peticiones a Burp/ZAP e incluye un "Web API Fuzzer".</p>
+
+  <h2>Otras herramientas</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Herramienta</th><th>Tipo</th><th>Para qué sirve</th></tr></thead>
+    <tbody>
+      <tr><td>Inspeckage</td><td><span class="tag t-warn">Dinámica</span></td><td>Muestra en tiempo real qué hace la app</td></tr>
+      <tr><td>Qark</td><td><span class="tag t-ok">Estática</span></td><td>Busca fallos y genera PoC y comandos ADB</td></tr>
+      <tr><td>ReverseAPK</td><td><span class="tag t-ok">Estática</span></td><td>Decompila a Java/Smali y analiza manifiesto y código</td></tr>
+      <tr><td>SUPER Android Analyzer</td><td><span class="tag t-ok">Estática</span></td><td>Reglas personalizables en <code>rules.json</code></td></tr>
+      <tr><td>StaCoAn</td><td><span class="tag t-ok">Estática</span></td><td>Arrastrar APK/IPA y obtener informe visual</td></tr>
+      <tr><td>AndroBugs / Androwarn</td><td><span class="tag t-ok">Estática</span></td><td>Escaneo de fallos y de comportamiento malicioso</td></tr>
+      <tr><td>MARA</td><td><span class="tag t-warn">Framework</span></td><td>Agrupa varias (androbugs, androwarn, APKiD…)</td></tr>
+      <tr><td>mariana-trench</td><td><span class="tag t-ok">Estática</span></td><td>Análisis de flujo <em>sources → sinks</em></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Ofuscación y desofuscación</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Herramienta</th><th>Qué hace</th></tr></thead>
+    <tbody>
+      <tr><td>ProGuard / DexGuard</td><td>Ofuscan en builds release; los secretos pueden quedar al descubierto</td></tr>
+      <tr><td>DeGuard (apk-deguard.com)</td><td>Revierte la ofuscación online</td></tr>
+      <tr><td>Simplify</td><td>Ejecuta virtualmente la app y simplifica el código</td></tr>
+      <tr><td>APKiD</td><td>El "PEiD de Android": identifica compilador, packer y ofuscador</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><span class="lbl">Laboratorio</span><p><strong>AndroL4b</strong> es una máquina virtual Ubuntu-MATE con frameworks, tutoriales y labs de reversing y malware, pensada para practicar de forma segura.</p></div>
+
+  <div class="check">
+    <span class="ttl">Comprueba lo aprendido</span>
+    <div class="q" data-a="0" data-why="El análisis dinámico de MobSF necesita MobSF y Genymotion corriendo en el host directamente, no dentro de una VM ni en Docker.">
+      <p>El análisis <em>dinámico</em> de MobSF no arranca dentro de tu VM. ¿Cuál es el motivo típico?</p>
+      <div class="opts"><button type="button">El dinámico requiere MobSF y Genymotion en el host, no en VM ni Docker</button><button type="button">MobSF no soporta análisis dinámico</button><button type="button">Falta instalar jadx</button><button type="button">Hay que pagar una licencia</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+</article>
+
+<!-- 8 · EVALUACION + CHECKLIST -->
+<article class="lesson" data-lang="es" data-key="eval" data-title="Evaluación y checklist" data-time="8 min">
+  <div class="crumb"><span>Cierre del curso</span><span class="time">8 min</span></div>
+  <h1>Evaluación final y checklist</h1>
+  <p class="intro">Primero, el orden de trabajo completo para una prueba autorizada. Después, seis preguntas que recorren todo el curso.</p>
+
+  <h2>Checklist de una prueba</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Fase</th><th>Pasos</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Preparación</strong></td><td>Dispositivo/emulador rooteado (Magisk) y ADB · frida-server, Objection y Drozer · proxy + CA de Burp como CA de sistema (Android 14+: método APEX) · APK obtenido (splits unidos y firmados)</td></tr>
+      <tr><td><strong>Estático</strong></td><td>Decompilar (jadx/apktool); si falla, MalFixer · APKiD y framework · manifiesto · secretos (strings, APKLeaks, Firebase) · criptografía y TrustManagers · funciones peligrosas y WebViews · escaneo con MobSF</td></tr>
+      <tr><td><strong>Dinámico</strong></td><td>Usar la app con MobSF + pidcat · shared_prefs, databases, externo · logs, portapapeles, snapshots · Drozer sobre componentes exportados · deep links e Intent injection · interceptar tráfico y saltar pinning · probar el backend (web) · saltar detección de root/biometría · volcar memoria y Keystore</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="check" style="margin-top:28px">
+    <span class="ttl">Repaso del curso</span>
+    <div class="q" data-a="1" data-why="Las apps modernas se reparten en varios APKs; con solo base.apk falta código. Hay que reunir y firmar todos los splits.">
+      <p>1 · Decompilas <code>base.apk</code> y faltan clases. ¿Qué haces?</p>
+      <div class="opts"><button type="button">Cambiar de decompilador</button><button type="button">Reunir y firmar todos los split APKs</button><button type="button">Rootear el dispositivo</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="2" data-why="allowBackup distinto de false deja extraer los datos con adb backup, sin root.">
+      <p>2 · ¿Qué revela <code>android:allowBackup="true"</code> en el manifiesto?</p>
+      <div class="opts"><button type="button">Que la app es depurable</button><button type="button">Que usa cifrado débil</button><button type="button">Que los datos se pueden extraer con adb backup</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="0" data-why="Desde API 24 las apps ignoran las CAs de usuario; la del proxy debe ser CA de sistema (o parchear el network security config).">
+      <p>3 · La app no manda tráfico al proxy con la CA de usuario instalada. ¿Causa más probable?</p>
+      <div class="opts"><button type="button">Desde API 24 hace falta instalarla como CA de sistema</button><button type="button">El proxy no soporta HTTPS</button><button type="button">La app está firmada en release</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="1" data-why="Drozer actúa como una app e interactúa por IPC con los componentes exportados de otras apps.">
+      <p>4 · Quieres probar las activities y providers exportados de la app. ¿Qué herramienta encaja?</p>
+      <div class="opts"><button type="button">Burp Suite</button><button type="button">Drozer</button><button type="button">jadx</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="2" data-why="Objection con el Frida Gadget (objection patchapk) permite instrumentar sin root.">
+      <p>5 · Sin root, ¿cómo instrumentas la app con Frida?</p>
+      <div class="opts"><button type="button">No se puede</button><button type="button">Con adb logcat</button><button type="button">Inyectando el Frida Gadget con objection patchapk</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="0" data-why="Un componente que recibe un Intent y lo reenvía sin validar es Intent injection, el equivalente móvil de un open redirect.">
+      <p>6 · Una activity reenvía un Intent recibido a <code>startActivity</code> sin validarlo. ¿Qué fallo es?</p>
+      <div class="opts"><button type="button">Intent injection</button><button type="button">Tapjacking</button><button type="button">SSL pinning roto</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+
+  <div class="cert">
+    <div class="seal">✓</div>
+    <h2 style="margin-top:0">Lo que te llevas del curso</h2>
+    <div class="rules">
+      <div><strong>Trabaja por fases.</strong> Preparación, estático, dinámico y automático, en ese orden.</div>
+      <div><strong>El estático apunta, el dinámico confirma.</strong> Leer el código dice dónde mirar; ejecutar dice qué es explotable.</div>
+      <div><strong>El manifiesto es el mapa.</strong> Exportados, debuggable, backup y network security config marcan la superficie de ataque.</div>
+      <div><strong>El pinning se salta, no se ignora.</strong> CA de sistema, SSLPinDetect y Frida/Objection.</div>
+      <div><strong>Frida cambia la app en caliente.</strong> Y Objection lo pone a tu alcance con comandos listos.</div>
+      <div><strong>Siempre con autorización.</strong> Solo apps y dispositivos para los que tengas permiso por escrito.</div>
+    </div>
+  </div>
+
+  <p class="src">Resumen educativo elaborado a partir de la guía <a href="https://book.hacktricks.wiki/en/mobile-pentesting/android-app-pentesting/index.html" target="_blank" rel="noopener">HackTricks – Android Applications Pentesting</a>. Las preguntas son de práctica, creadas a partir del contenido. Lecturas recomendadas: <a href="https://mas.owasp.org/MASTG/" target="_blank" rel="noopener">OWASP MASTG</a>, <a href="https://owasp.org/www-project-mobile-top-10/" target="_blank" rel="noopener">OWASP Mobile Top 10</a> y la <a href="https://www.secjuice.com/objection-frida-guide/" target="_blank" rel="noopener">guía de Frida &amp; Objection de SecJuice</a>. Verifica siempre los detalles de cada herramienta en su documentación oficial, y realiza pruebas únicamente con autorización.</p>
+</article>
+
+<!-- ================= ENGLISH ================= -->
+
+<!-- 0 · WELCOME -->
+<article class="lesson" data-lang="en" data-key="bienvenida" data-title="Welcome and methodology" data-time="6 min">
+  <div class="crumb"><span>Lesson 0</span><span class="time">6 min</span></div>
+  <h1>From installing an app to understanding how it breaks</h1>
+  <p class="intro">An Android app is a package that carries code, resources, permissions and entry points toward other apps and the network. Pentesting means opening that package, running it in a controlled environment and checking, in an orderly way, what it protects well and what it doesn't.</p>
+
+  <div class="goals">
+    <h3>By the end of this course you'll be able to</h3>
+    <ul>
+      <li>Set up a testing environment with ADB, a rooted device, Frida and a proxy.</li>
+      <li>Obtain the APK, decompile it and review the manifest, secrets and storage.</li>
+      <li>Attack exported components with Drozer and abuse deep links.</li>
+      <li>Intercept traffic and bypass SSL pinning.</li>
+      <li>Use Frida and Objection to modify the app at runtime.</li>
+      <li>Recognize the most common vulnerabilities and the tools that find them.</li>
+    </ul>
+  </div>
+
+  <div class="callout bad"><span class="lbl">First of all · authorized use</span><p>Every technique in this course is for <strong>authorized testing</strong>: your own apps, labs built for it (deliberately vulnerable apps), or engagements with the owner's written permission. Analyzing, modifying or intercepting someone else's app without authorization is illegal in most countries. Rooting a device or installing third-party APKs also carries security risks; use a dedicated test device.</p></div>
+
+  <h2>The four phases of the method</h2>
+  <p>HackTricks organizes Android pentesting into four blocks. The course follows that same order, because each phase feeds the next.</p>
+  <figure>
+    <svg viewBox="0 0 640 120" width="100%" role="img" aria-label="Four phases: preparation, static analysis, dynamic analysis and automated tools">
+      <g font-size="12.5" text-anchor="middle">
+        <rect x="8" y="34" width="140" height="52" rx="12" fill="var(--accent-soft)"/><text x="78" y="58" font-weight="700" fill="var(--accent)">1 · Preparation</text><text x="78" y="76" fill="var(--muted)">ADB, APK, setup</text>
+        <rect x="166" y="34" width="140" height="52" rx="12" fill="var(--accent-soft)"/><text x="236" y="58" font-weight="700" fill="var(--accent)">2 · Static</text><text x="236" y="76" fill="var(--muted)">Read the code</text>
+        <rect x="324" y="34" width="140" height="52" rx="12" fill="var(--accent-soft)"/><text x="394" y="58" font-weight="700" fill="var(--accent)">3 · Dynamic</text><text x="394" y="76" fill="var(--muted)">Run and hook</text>
+        <rect x="482" y="34" width="150" height="52" rx="12" fill="var(--amber-soft)"/><text x="557" y="58" font-weight="700" fill="var(--amber)">4 · Automated</text><text x="557" y="76" fill="var(--muted)">MobSF and others</text>
+      </g>
+      <path d="M150 60 H164 M308 60 H322 M466 60 H480" stroke="var(--line)" stroke-width="2"/>
+    </svg>
+    <figcaption>Static analysis points to where to look; dynamic confirms what is actually exploitable. Automated tools speed things up, but don't replace the manual review.</figcaption>
+  </figure>
+
+  <h2>What makes an app dangerous</h2>
+  <p>Android's attack surface revolves around a handful of components. It's worth keeping them in mind from the start:</p>
+  <div class="grid2">
+    <div class="box"><span class="n">ENTRY POINTS</span><h3>Activities, Services, Receivers</h3><p>If they're <strong>exported</strong>, other apps can invoke them. They're the most direct door.</p></div>
+    <div class="box"><span class="n">DATA</span><h3>Content Providers, storage</h3><p>They expose or store data: SQLite databases, files, preferences.</p></div>
+    <div class="box"><span class="n">LINKS</span><h3>Intents, deep links, URL schemes</h3><p>External inputs that, if not validated, lead to other apps' data or to redirects.</p></div>
+    <div class="box"><span class="n">BASE</span><h3>Permissions and sandbox</h3><p>Each app runs isolated; the flaws are usually in what the app itself opens to the outside.</p></div>
+  </div>
+
+  <div class="check">
+    <span class="ttl">Check your understanding</span>
+    <div class="q" data-a="1" data-why="Static analysis points to where to look by reading the code; dynamic runs the app to confirm what is really exploitable.">
+      <p>What is dynamic analysis for, compared with static?</p>
+      <div class="opts"><button type="button">To decompile the APK faster</button><button type="button">To run the app and confirm which of the findings is really exploitable</button><button type="button">To fully replace the manual code review</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+</article>
+
+<!-- 1 · ADB AND APK -->
+<article class="lesson" data-lang="en" data-key="l1" data-title="ADB and getting the APK" data-time="8 min">
+  <div class="crumb"><span>Lesson 1 · Preparation</span><span class="time">8 min</span></div>
+  <h1>ADB and how to get the APK</h1>
+  <p class="intro">Before analyzing anything you need to talk to the device and have the APK on your machine. <strong>ADB</strong> (Android Debug Bridge) is the base tool for the first part.</p>
+
+  <h2>What ADB does</h2>
+  <p>ADB connects to the device —physical or emulated— over USB or network, and lets you copy files, install and uninstall apps, run shell commands, make backups and read logs. It's the starting point of almost everything dynamic.</p>
+  <div class="callout"><span class="lbl">Smali</span><p>Sometimes it's worth decompiling the APK, modifying its <strong>Smali</strong> code (for example to reveal an obfuscated password or skip a check), recompiling it and reinstalling. It's the "static" alternative to dynamic instrumentation with Frida.</p></div>
+
+  <h2>Getting the APK</h2>
+  <p>Two paths: download it from a repository or extract it from a device where it's already installed.</p>
+
+  <h3>Download from a repository</h3>
+  <p>Common sources: APKPure, APKMirror, APKCombo, apkd or apk-downloader. The <strong>justapk</strong> tool (Python 3.11+) tries several sources in a chain:</p>
+<pre class="code"><button class="copy" type="button">Copy</button>justapk download &lt;package&gt;
+justapk search telegram
+justapk convert app.xapk -o output/   <span class="c"># merges splits and signs with a debug key</span></pre>
+
+  <h3>Extract from a device</h3>
+<pre class="code"><button class="copy" type="button">Copy</button>adb shell pm list packages
+adb shell pm path com.android.insecurebankv2
+adb pull /data/app/com.android.insecurebankv2-.../base.apk</pre>
+
+  <div class="callout warn"><span class="lbl">Watch out for split APKs</span><p>Many modern apps ship split into several APKs (base + config + density). If you only pull <code>base.apk</code> you'll be missing code. You have to merge all the splits before analyzing.</p></div>
+  <p>Merge splits with <strong>APKEditor</strong> and re-sign with <strong>uber-apk-signer</strong>:</p>
+<pre class="code"><button class="copy" type="button">Copy</button>mkdir splits
+adb shell pm path &lt;pkg&gt; | cut -d ':' -f 2 | xargs -n1 -i adb pull {} splits
+java -jar APKEditor.jar m -i splits/ -o merged.apk
+java -jar uber-apk-signer.jar -a merged.apk --allowResign -o merged_signed</pre>
+
+  <div class="callout"><span class="lbl">Handy tip</span><p><strong>Jezail</strong> is a toolkit for rooted devices that brings up a web UI and a REST API on port 8080 (<code>adb install -g -r jezail.apk</code>, then <code>adb forward tcp:8080 tcp:8080</code>).</p></div>
+
+  <div class="check">
+    <span class="ttl">Check your understanding</span>
+    <div class="q" data-a="2" data-why="Modern apps are split across several APKs; with only base.apk code is missing, so you must gather all the splits and sign them (APKEditor + uber-apk-signer).">
+      <p>You <code>adb pull</code> an app's <code>base.apk</code>, but classes are missing when you decompile. What's going on?</p>
+      <div class="opts"><button type="button">The APK is encrypted and can't be opened</button><button type="button">ADB lacks permissions; root is needed</button><button type="button">It's a split APK: the other splits are missing, you must merge and sign them</button><button type="button">The decompiler is out of date</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+</article>
+
+<!-- 2 · STATIC -->
+<article class="lesson" data-lang="en" data-key="l2" data-title="Static analysis" data-time="10 min">
+  <div class="crumb"><span>Lesson 2 · Static</span><span class="time">10 min</span></div>
+  <h1>Static analysis: reading the app</h1>
+  <p class="intro">You decompile the APK with <strong>jadx</strong> or <strong>apktool</strong> and read the Java code and the resources. The goal is to find what the app reveals without running it: secrets, insecure configuration and badly stored data.</p>
+
+  <div class="callout warn"><span class="lbl">Deliberately malformed APKs</span><p>Some malicious APKs break the ZIP headers or the binary <code>AndroidManifest.xml</code> so that <code>unzip</code>, apktool or jadx fail, while Android still installs them. If an APK "looks empty", compare it across several tools (<code>unzip -l</code>, <code>zipinfo -v</code>, jadx, <code>apktool d</code>) and normalize it with <strong>MalFixer</strong> before continuing.</p></div>
+
+  <h2>Look for interesting information</h2>
+  <div class="grid3">
+    <div class="box"><span class="n">STRINGS</span><p>Passwords, URLs, API keys, tokens, Bluetooth UUIDs, admin credentials or backdoors.</p></div>
+    <div class="box"><span class="n">FIREBASE</span><p>Check whether the Firebase URLs are misconfigured (open databases).</p></div>
+    <div class="box"><span class="n">SECRETS</span><p><strong>APKLeaks</strong> automatically looks for keys, hidden URLs and subdomains.</p></div>
+  </div>
+
+  <h2>The manifest: what to review and why</h2>
+  <p>The <code>AndroidManifest.xml</code> is the map of the attack surface. These are the key points:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>What to check</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td><code>android:debuggable="true"</code></td><td>Lets you attach a debugger and exploit the app</td></tr>
+      <tr><td><code>android:allowBackup</code></td><td>If not <code>false</code>, data can be extracted with <code>adb backup</code></td></tr>
+      <tr><td><code>networkSecurityConfig</code></td><td>Defines certificate pins and whether cleartext HTTP is allowed</td></tr>
+      <tr><td>Exported Activities and Services</td><td>Attack surface from other apps</td></tr>
+      <tr><td>Content Providers and FileProviders</td><td>Possible unauthorized access to or modification of data</td></tr>
+      <tr><td>Broadcast Receivers and URL schemes</td><td>External inputs that may not be validated</td></tr>
+      <tr><td>min / targetSdkVersion</td><td>Supporting old Android versions inherits their flaws</td></tr>
+    </tbody>
+  </table></div>
+  <p>In <code>strings.xml</code> you often find API keys, custom schemes and development notes.</p>
+
+  <h2>Insecure storage</h2>
+  <div class="grid2">
+    <div class="box"><span class="n">INTERNAL</span><p>Look for <code>MODE_WORLD_READABLE</code> / <code>MODE_WORLD_WRITABLE</code>. Cleartext data in <code>/data/data/&lt;pkg&gt;/shared_prefs/</code> and <code>/databases/</code>.</p></div>
+    <div class="box"><span class="n">EXTERNAL</span><p><code>/sdcard</code> is readable by anyone: it must not store sensitive data or code for dynamic loading without a verified signature.</p></div>
+  </div>
+
+  <h2>Broken crypto and TLS</h2>
+  <ul>
+    <li>Accepting all certificates (e.g. <code>ALLOW_ALL_HOSTNAME_VERIFIER</code>).</li>
+    <li>Hardcoded or predictably derived keys.</li>
+    <li>Obsolete algorithms: RC4, MD4, MD5, SHA-1; passwords without a salted KDF.</li>
+  </ul>
+
+  <h2>Functions and frameworks to watch</h2>
+  <p>Look for dangerous calls: <code>Runtime.exec()</code>, <code>ProcessBuilder()</code>, native <code>system()</code>, <code>sendTextMessage</code>, <code>native</code> methods and <code>System.loadLibrary</code>. If the app uses a cross-platform framework, the code lives elsewhere:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Framework</th><th>Where the code is</th></tr></thead>
+    <tbody>
+      <tr><td>React Native</td><td>In the JS bundle: <code>index.android.bundle</code></td></tr>
+      <tr><td>Xamarin</td><td>C# code inside the DLLs</td></tr>
+      <tr><td>Flutter</td><td>Uses its own TLS stack (BoringSSL); requires specific techniques</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><span class="lbl">Automating the static part</span><p><strong>mariana-trench</strong> (Meta) looks for flows from <em>sources</em> (user-controlled input) to <em>sinks</em> (dangerous operations) by rules. <strong>APKiD</strong> identifies the compiler, packer and obfuscator.</p></div>
+
+  <div class="check">
+    <span class="ttl">Check your understanding</span>
+    <div class="q" data-a="0" data-why="allowBackup other than false lets you extract the app's data with adb backup, even without root.">
+      <p>In the manifest you see <code>android:allowBackup="true"</code>. What does it imply?</p>
+      <div class="opts"><button type="button">The app's data can be extracted with adb backup</button><button type="button">The app can't be debugged</button><button type="button">It only allows encrypted backups</button><button type="button">It has no security impact</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="1" data-why="In React Native the logic lives in the JavaScript bundle (index.android.bundle), not in classic Smali/Java.">
+      <p>You decompile a React Native app and there's almost no logic in the Java code. Where do you look?</p>
+      <div class="opts"><button type="button">In the C# DLLs</button><button type="button">In the JavaScript bundle (index.android.bundle)</button><button type="button">In the AndroidManifest.xml</button><button type="button">In the BoringSSL stack</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+</article>
+
+<!-- 3 · DYNAMIC ENV -->
+<article class="lesson" data-lang="en" data-key="l3" data-title="Dynamic testing environment" data-time="9 min">
+  <div class="crumb"><span>Lesson 3 · Dynamic</span><span class="time">9 min</span></div>
+  <h1>Setting up the dynamic environment</h1>
+  <p class="intro">For dynamic analysis you need a device —ideally rooted, emulated or physical— with Burp's CA, Drozer and Frida installed. Here you decide where to run the app.</p>
+
+  <h2>Where to run the app</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Option</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Appetize.io (online)</td><td>Upload and run APKs, see logs and connect over ADB (so Drozer and Frida too)</td></tr>
+      <tr><td>Android Studio AVD</td><td>Recent x86 images run ARM binaries</td></tr>
+      <tr><td>Genymotion</td><td>Free personal version; better with VirtualBox; bridge mode if attacking from another VM</td></tr>
+      <tr><td>Nox</td><td><span class="tag t-bad">Does not support Frida or Drozer</span></td></tr>
+      <tr><td>Physical device</td><td>Enable Developer options (tap "Build number" 7 times); rooting it is ideal</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><span class="lbl">Root with Magisk (recommended on Pixel)</span><p>Patch <code>boot.img</code> with Magisk and flash via fastboot. Use <strong>Zygisk + DenyList</strong> (or LSPosed/Shamiko) to hide root, and keep the original <code>boot.img</code> for OTAs. <code>scrcpy</code> lets you see the screen on the PC.</p></div>
+  <p><strong>Guide's tip:</strong> first use the app to understand what it does, ideally with <strong>MobSF</strong> (dynamic) + <code>pidcat</code>, so MobSF captures data while you explore.</p>
+
+  <h2>Unintended data leaks</h2>
+  <div class="grid2">
+    <div class="box"><span class="n">LOGS</span><p><code>adb logcat</code> or <code>pidcat</code>. An app must not log sensitive data.</p></div>
+    <div class="box"><span class="n">CLIPBOARD</span><p>Other apps can read it; sensitive fields (cards) should block copy/paste.</p></div>
+    <div class="box"><span class="n">CRASH LOGS</span><p>If sent over the network they must be encrypted.</p></div>
+    <div class="box"><span class="n">ANALYTICS</span><p>Intercept the traffic and see if sensitive data is sent to third-party SDKs.</p></div>
+  </div>
+
+  <h2>Databases and memory</h2>
+  <p>Review <code>/data/data/&lt;pkg&gt;/databases/</code> with <code>sqlite3</code> (<code>.tables</code>, <code>.schema &lt;table&gt;</code>). If the database is encrypted but the password lives in the app, it's still a vulnerability. For memory, <strong>Fridump3</strong> dumps the process and then you search with <code>strings * | grep</code>. Background screenshots are saved in <code>/data/system_ce/0/snapshots</code>; sensitive screens must use <code>FLAG_SECURE</code>.</p>
+
+  <h2>Attacking components with Drozer</h2>
+  <p><strong>Drozer</strong> behaves like just another app and uses IPC to attack others:</p>
+<pre class="code"><button class="copy" type="button">Copy</button>adb install drozer.apk
+adb forward tcp:31415 tcp:31415
+dz&gt; run app.package.attacksurface com.mwr.example.sieve
+dz&gt; run app.activity.info -a com.mwr.example.sieve
+dz&gt; run app.activity.start --component com.mwr.example.sieve com.mwr.example.sieve.PWList
+dz&gt; run app.provider.info -a com.mwr.example.sieve
+dz&gt; run app.package.debuggable</pre>
+  <div class="tbl"><table>
+    <thead><tr><th>Component</th><th>What to test</th></tr></thead>
+    <tbody>
+      <tr><td>Exported Activity</td><td>Bypass auth by opening internal screens; leak via <code>setResult</code>; tapjacking</td></tr>
+      <tr><td>Content Provider</td><td>Extract data, SQL injection, path traversal</td></tr>
+      <tr><td>Exported Service</td><td>Send messages to get data or bypass auth</td></tr>
+      <tr><td>Broadcast Receiver</td><td>Crafted messages that trigger actions (e.g. sending SMS)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Launch an exported activity without Drozer: <code>adb shell am start -n com.example.demo/com.example.test.MainActivity</code>.</p>
+
+  <h2>Deep links and URL schemes</h2>
+<pre class="code"><button class="copy" type="button">Copy</button>adb shell am start -a android.intent.action.VIEW \
+  -d "scheme://hostname/path?param=value" [package]</pre>
+  <p>The executed code is in the target activity, in <code>onNewIntent</code>. They must not receive sensitive data via parameters (another app can register the same scheme and steal them), and route parameters may allow path traversal, open redirect or account takeover. Check <code>/.well-known/assetlinks.json</code> for App Links.</p>
+
+  <div class="check">
+    <span class="ttl">Check your understanding</span>
+    <div class="q" data-a="2" data-why="Drozer installs as an app and, via IPC, attacks the exported components (activities, providers, services, receivers) of other apps.">
+      <p>What is Drozer used for in dynamic analysis?</p>
+      <div class="opts"><button type="button">To decompile the APK to Java</button><button type="button">To intercept HTTPS traffic</button><button type="button">To attack, via IPC, the exported components of other apps</button><button type="button">To dump the process memory</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="0" data-why="A deep link carrying credentials as parameters can be captured by another app that registers the same scheme; sensitive data must not travel this way.">
+      <p>An app receives the user's password as a parameter in a deep link. Why is that a problem?</p>
+      <div class="opts"><button type="button">Another app can register the same scheme and steal that data</button><button type="button">Deep links don't work on modern Android</button><button type="button">It forces the use of cleartext HTTP</button><button type="button">It's not a problem if the app is signed</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+</article>
+
+<!-- 4 · TRAFFIC AND PINNING -->
+<article class="lesson" data-lang="en" data-key="l4" data-title="Traffic and SSL pinning" data-time="9 min">
+  <div class="crumb"><span>Lesson 4 · Network</span><span class="time">9 min</span></div>
+  <h1>Intercepting traffic and bypassing pinning</h1>
+  <p class="intro">The typical transport flaws are not verifying certificates, weak ciphers in the TLS handshake and mixed channels (login over HTTPS and the rest over HTTP, leaking cookies). To see them, you put a proxy in the middle.</p>
+
+  <h2>Proxy and system CA</h2>
+  <p>Point the device at the proxy (on an emulator <code>10.0.2.2:8080</code>; to remove it, <code>:0</code>):</p>
+<pre class="code"><button class="copy" type="button">Copy</button>adb shell settings put global http_proxy &lt;IP&gt;:8080</pre>
+  <div class="callout warn"><span class="lbl">Since API 24</span><p>Apps no longer <strong>trust</strong> user CAs by default. You have to install Burp's CA as a <strong>system CA</strong>:</p></div>
+<pre class="code"><button class="copy" type="button">Copy</button>openssl x509 -inform DER -in burp_cacert.der -out burp_cacert.pem
+CERTHASHNAME="`openssl x509 -inform PEM -subject_hash_old -in burp_cacert.pem | head -1`.0"
+mv burp_cacert.pem $CERTHASHNAME
+adb root &amp;&amp; adb remount
+adb push $CERTHASHNAME /sdcard/
+adb shell mv /sdcard/$CERTHASHNAME /system/etc/security/cacerts/
+adb shell chmod 644 /system/etc/security/cacerts/$CERTHASHNAME
+adb reboot</pre>
+  <div class="tbl"><table>
+    <thead><tr><th>Situation</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td><code>/system</code> is read-only</td><td>Magisk module <strong>MagiskTrustUserCerts</strong></td></tr>
+      <tr><td>Android 14+ (CAs in APEX, immutable)</td><td>tmpfs bind-mount into Zygote's namespaces, or <strong>AlwaysTrustUserCerts</strong></td></tr>
+      <tr><td>No root</td><td>Patch the APK's <code>network_security_config</code></td></tr>
+      <tr><td>Flutter</td><td>Ignores the system store (BoringSSL); its own technique</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Detecting pinning statically</h2>
+  <p><strong>SSLPinDetect</strong> decompiles to Smali and searches for pinning patterns (OkHttp <code>CertificatePinner</code>, <code>X509TrustManager.checkServerTrusted</code>, <code>SSLContext.init</code> with custom TrustManagers, pins in the XML), reporting path and line. It helps plan where to place Frida hooks before the dynamic test.</p>
+<pre class="code"><button class="copy" type="button">Copy</button>python sslpindetect.py -f app.apk -a apktool.jar -v</pre>
+
+  <h2>Bypassing SSL pinning</h2>
+  <div class="grid2">
+    <div class="box"><span class="n">NO ROOT</span><h3>apk-mitm</h3><p>Patches the APK automatically. You must reinstall and it doesn't always work.</p></div>
+    <div class="box"><span class="n">AT RUNTIME</span><h3>Frida</h3><p>Bypass scripts that disable verification on the fly.</p></div>
+    <div class="box"><span class="n">ONE COMMAND</span><h3>Objection</h3><p><code>android sslpinning disable</code> starts the app already patched.</p></div>
+    <div class="box"><span class="n">AUTOMATIC</span><h3>MobSF dynamic</h3><p>Applies the bypass by itself. If traffic is still missing, redirect it with <code>iptables</code>.</p></div>
+  </div>
+  <p>Once the traffic is intercepted, the work continues: you must test the <strong>backend</strong> with the usual web vulnerabilities.</p>
+
+  <div class="check">
+    <span class="ttl">Check your understanding</span>
+    <div class="q" data-a="1" data-why="Since API 24 apps ignore user CAs, so the proxy's CA must be installed as a system CA (or patch the network security config / use a Magisk module).">
+      <p>You installed Burp's CA as a user CA but the app doesn't send traffic to the proxy. Why?</p>
+      <div class="opts"><button type="button">The proxy is off</button><button type="button">Since API 24 apps don't trust user CAs; it must be a system CA</button><button type="button">You still need to root the device to use a proxy</button><button type="button">Burp doesn't support HTTPS</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="0" data-why="SSLPinDetect is static: it searches the Smali for pinning patterns and shows where they are, useful for planning the dynamic hooks.">
+      <p>What does SSLPinDetect give you before the dynamic test?</p>
+      <div class="opts"><button type="button">It locates in the code where the pinning is, to plan the hooks</button><button type="button">It disables pinning on the fly</button><button type="button">It installs the system CA</button><button type="button">It intercepts Flutter traffic</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+</article>
+
+<!-- 5 · FRIDA AND OBJECTION -->
+<article class="lesson" data-lang="en" data-key="l5" data-title="Frida and Objection" data-time="9 min">
+  <div class="crumb"><span>Lesson 5 · Instrumentation</span><span class="time">9 min</span></div>
+  <h1>Frida and Objection</h1>
+  <p class="intro">According to the guide, <strong>Frida</strong> is essential: you attach to a running app and <em>hook</em> methods to change its behavior, read or modify values and run your own code. <strong>Objection</strong> automates Frida with ready-made commands.</p>
+
+  <h2>Getting Frida running</h2>
+<pre class="code"><button class="copy" type="button">Copy</button>pip install frida-tools
+adb root
+adb push frida-server-&lt;ver&gt;-android-&lt;arch&gt; /data/local/tmp/frida-server
+adb shell chmod 755 /data/local/tmp/frida-server
+adb shell /data/local/tmp/frida-server &amp;
+frida-ps -Uai                          <span class="c"># list apps</span>
+frida -U -f &lt;pkg&gt; -l script.js         <span class="c"># launch the app with a script</span>
+frida -U -n &lt;pkg&gt;                      <span class="c"># attach to a process</span></pre>
+  <div class="callout"><span class="lbl">Without root</span><p>You can inject the <strong>Frida Gadget</strong> by patching the APK: <code>objection patchapk -s app.apk</code>. For apps with splits, <code>objection signapk</code> + <code>adb install-multiple</code>.</p></div>
+
+  <h2>Objection: most useful commands</h2>
+<pre class="code"><button class="copy" type="button">Copy</button>pip3 install objection
+objection -n &lt;pkg&gt; start
+objection -n &lt;pkg&gt; start --startup-command "android sslpinning disable"</pre>
+  <div class="tbl"><table>
+    <thead><tr><th>Goal</th><th>Command</th></tr></thead>
+    <tbody>
+      <tr><td>Disable SSL pinning</td><td><code>android sslpinning disable</code></td></tr>
+      <tr><td>Bypass / simulate root detection</td><td><code>android root disable</code> / <code>simulate</code></td></tr>
+      <tr><td>List components</td><td><code>android hooking list activities</code></td></tr>
+      <tr><td>Search classes and methods</td><td><code>android hooking search classes &lt;pkg&gt;</code></td></tr>
+      <tr><td>Watch calls to a method</td><td><code>android hooking watch class_method &lt;class.method&gt; --dump-args --dump-return</code></td></tr>
+      <tr><td>Inspect the heap</td><td><code>android heap search instances &lt;class&gt;</code></td></tr>
+      <tr><td>Keystore</td><td><code>android keystore list</code></td></tr>
+      <tr><td>Allow screenshots</td><td><code>android ui FLAG_SECURE false</code></td></tr>
+      <tr><td>Proxy for the app only</td><td><code>android proxy set &lt;IP&gt; 8080</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>MobSF as a Frida front-end</h2>
+  <p>In MobSF's dynamic analysis, "Start Instrumentation" loads scripts that bypass pinning, root and debugger, and monitor APIs. It has modules to enumerate loaded classes, capture strings and, very useful, <strong>capture string comparisons</strong> (to see compared passwords). You can load your own scripts with <code>send()</code>.</p>
+
+  <div class="callout warn"><span class="lbl">Apps that defend themselves</span><p>Sensitive apps (banking) often detect root, emulator and Frida. That's why Objection offers <code>android root simulate</code> and loaders like <strong>linjector</strong> exist (they load Frida without <code>ptrace</code> to evade anti-Frida detections).</p></div>
+
+  <div class="check">
+    <span class="ttl">Check your understanding</span>
+    <div class="q" data-a="1" data-why="Frida is dynamic instrumentation: it hooks the running app's methods to read/change values or run code, without touching the on-disk binary.">
+      <p>What does Frida allow that static analysis doesn't?</p>
+      <div class="opts"><button type="button">Decompile the APK to readable Java</button><button type="button">Hook the running app's methods to read or change its behavior</button><button type="button">Sign modified APKs</button><button type="button">Install the system CA</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="2" data-why="Objection, on top of Frida, lets you patch the APK with the Gadget (objection patchapk), so no root is needed to instrument.">
+      <p>The device isn't rooted. How do you instrument the app with Frida?</p>
+      <div class="opts"><button type="button">It's impossible without root</button><button type="button">Using only adb logcat</button><button type="button">By injecting the Frida Gadget with objection patchapk</button><button type="button">By installing Nox</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+</article>
+
+<!-- 6 · VULNERABILITIES -->
+<article class="lesson" data-lang="en" data-key="l6" data-title="Common vulnerabilities" data-time="8 min">
+  <div class="crumb"><span>Lesson 6 · Catalog</span><span class="time">8 min</span></div>
+  <h1>Common vulnerabilities</h1>
+  <p class="intro">This is the course's reference table: the vulnerabilities that appear again and again in Android apps, with the quick way to detect each one.</p>
+
+  <div class="tbl"><table>
+    <thead><tr><th>Vulnerability</th><th>How to detect it</th></tr></thead>
+    <tbody>
+      <tr><td>Hardcoded secrets / open Firebase</td><td>Strings, <code>strings.xml</code>, APKLeaks, test the Firebase URL</td></tr>
+      <tr><td>Debuggable app or backup enabled</td><td>Manifest: <code>debuggable</code>, <code>allowBackup</code></td></tr>
+      <tr><td>Unprotected exported components</td><td>Manifest + Drozer <code>attacksurface</code></td></tr>
+      <tr><td>Content Provider with SQLi or path traversal</td><td>Drozer, crafted queries</td></tr>
+      <tr><td>Intent injection</td><td>Proxy components that forward received Intents; <code>Intent.parseUri</code> in a WebView</td></tr>
+      <tr><td>Insecure deep links</td><td>Review <code>intent-filter</code> and <code>onNewIntent</code></td></tr>
+      <tr><td>Tapjacking / task hijacking</td><td><code>filterTouchesWhenObscured</code>, <code>launchMode</code> + <code>taskAffinity</code></td></tr>
+      <tr><td>Cleartext storage</td><td><code>shared_prefs</code>, <code>databases</code>, external, world-readable</td></tr>
+      <tr><td>Leaks via logs, clipboard, snapshots</td><td><code>logcat</code>/<code>pidcat</code>, <code>/data/system_ce/0/snapshots</code></td></tr>
+      <tr><td>Broken TLS or no pinning</td><td>Intercept without installing the CA; SSLPinDetect</td></tr>
+      <tr><td>Weak crypto or hardcoded keys</td><td>Look for MD5, SHA-1, RC4, keys in the code</td></tr>
+      <tr><td>Sensitive data in memory or Keystore</td><td>Fridump3, Keystore scripts</td></tr>
+      <tr><td>Insecure WebViews</td><td><code>setJavaScriptEnabled</code>, <code>setAllowFileAccess</code>, <code>@JavascriptInterface</code></td></tr>
+      <tr><td>Insecure in-app updates</td><td>Signature check of the downloaded APK</td></tr>
+      <tr><td>Code execution</td><td><code>Runtime.exec</code>, dynamic loading of DEX/native code</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Tapjacking and task hijacking</h2>
+  <div class="grid2">
+    <div class="box"><span class="n">TAPJACKING</span><p>A malicious app overlays a layer (transparent or partial) and the user unknowingly taps the victim app's controls. Test on exported activities and confirmation screens.</p></div>
+    <div class="box"><span class="n">TASK HIJACKING</span><p>An activity with <code>launchMode="singleTask"</code> without <code>taskAffinity</code> can be impersonated by an app that launches first and "hijacks" the task.</p></div>
+  </div>
+
+  <div class="callout warn"><span class="lbl">Important nuance</span><p>An "authorization bypass" is not always a vulnerability: it depends on what the component actually exposes. A serious pentester verifies the impact before reporting.</p></div>
+
+  <div class="check">
+    <span class="ttl">Check your understanding</span>
+    <div class="q" data-a="1" data-why="A component that receives an Intent and forwards it to startActivity/sendBroadcast is the mobile equivalent of an open redirect: Intent injection.">
+      <p>An exported activity receives an Intent from another app and forwards it as-is to <code>startActivity</code>. What kind of flaw is it?</p>
+      <div class="opts"><button type="button">Tapjacking</button><button type="button">Intent injection (equivalent to an open redirect)</button><button type="button">SQL injection</button><button type="button">SSL pinning</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="2" data-why="A WebView with JavaScript enabled and an exposed @JavascriptInterface can give a web page control over the app's native methods.">
+      <p>What combination makes a WebView dangerous?</p>
+      <div class="opts"><button type="button">Using HTTPS and a system CA</button><button type="button">Having the manifest with a high targetSdk</button><button type="button"><code>setJavaScriptEnabled</code> + an exposed <code>@JavascriptInterface</code></button><button type="button">Loading only signed local resources</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+</article>
+
+<!-- 7 · AUTOMATED TOOLS -->
+<article class="lesson" data-lang="en" data-key="l7" data-title="Automated tools" data-time="6 min">
+  <div class="crumb"><span>Lesson 7 · Automation</span><span class="time">6 min</span></div>
+  <h1>Automated tools</h1>
+  <p class="intro"><strong>MobSF</strong> is the central tool the guide recommends; the rest complements the static analysis or the deobfuscation. They speed things up, but the judgment is still yours.</p>
+
+  <h2>MobSF</h2>
+<pre class="code"><button class="copy" type="button">Copy</button>docker pull opensecurity/mobile-security-framework-mobsf
+docker run -it -p 8000:8000 opensecurity/mobile-security-framework-mobsf:latest</pre>
+  <div class="grid2">
+    <div class="box"><span class="n">STATIC</span><p>Analyzes APK, IPA, APPX and source-code ZIPs; compares analyses and integrates VirusTotal.</p></div>
+    <div class="box"><span class="n">DYNAMIC</span><p>Requires MobSF and Genymotion on the host (not in a VM/Docker). Dumps URLs, logs, clipboard, screenshots, SQLite and XML; captures HTTPS; tests exported activities; uses Frida.</p></div>
+  </div>
+  <p>It ships with an integrated shell (<code>activities</code>, <code>exported_activities</code>, <code>services</code>, <code>receivers</code>) and <strong>HTTPTools</strong>, which forwards requests to Burp/ZAP and includes a "Web API Fuzzer".</p>
+
+  <h2>Other tools</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Tool</th><th>Type</th><th>What it's for</th></tr></thead>
+    <tbody>
+      <tr><td>Inspeckage</td><td><span class="tag t-warn">Dynamic</span></td><td>Shows in real time what the app does</td></tr>
+      <tr><td>Qark</td><td><span class="tag t-ok">Static</span></td><td>Finds flaws and generates PoC and ADB commands</td></tr>
+      <tr><td>ReverseAPK</td><td><span class="tag t-ok">Static</span></td><td>Decompiles to Java/Smali and analyzes manifest and code</td></tr>
+      <tr><td>SUPER Android Analyzer</td><td><span class="tag t-ok">Static</span></td><td>Customizable rules in <code>rules.json</code></td></tr>
+      <tr><td>StaCoAn</td><td><span class="tag t-ok">Static</span></td><td>Drag an APK/IPA and get a visual report</td></tr>
+      <tr><td>AndroBugs / Androwarn</td><td><span class="tag t-ok">Static</span></td><td>Scan for flaws and malicious behavior</td></tr>
+      <tr><td>MARA</td><td><span class="tag t-warn">Framework</span></td><td>Bundles several (androbugs, androwarn, APKiD…)</td></tr>
+      <tr><td>mariana-trench</td><td><span class="tag t-ok">Static</span></td><td>Flow analysis <em>sources → sinks</em></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Obfuscation and deobfuscation</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>ProGuard / DexGuard</td><td>Obfuscate in release builds; secrets may be left exposed</td></tr>
+      <tr><td>DeGuard (apk-deguard.com)</td><td>Reverses obfuscation online</td></tr>
+      <tr><td>Simplify</td><td>Virtually executes the app and simplifies the code</td></tr>
+      <tr><td>APKiD</td><td>The "PEiD of Android": identifies compiler, packer and obfuscator</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><span class="lbl">Lab</span><p><strong>AndroL4b</strong> is an Ubuntu-MATE virtual machine with frameworks, tutorials and labs for reversing and malware, built to practice safely.</p></div>
+
+  <div class="check">
+    <span class="ttl">Check your understanding</span>
+    <div class="q" data-a="0" data-why="MobSF's dynamic analysis needs MobSF and Genymotion running directly on the host, not inside a VM or Docker.">
+      <p>MobSF's <em>dynamic</em> analysis won't start inside your VM. What's the typical reason?</p>
+      <div class="opts"><button type="button">The dynamic part requires MobSF and Genymotion on the host, not in a VM or Docker</button><button type="button">MobSF doesn't support dynamic analysis</button><button type="button">You still need to install jadx</button><button type="button">You have to pay for a license</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+</article>
+
+<!-- 8 · ASSESSMENT + CHECKLIST -->
+<article class="lesson" data-lang="en" data-key="eval" data-title="Assessment and checklist" data-time="8 min">
+  <div class="crumb"><span>Course wrap-up</span><span class="time">8 min</span></div>
+  <h1>Final assessment and checklist</h1>
+  <p class="intro">First, the complete workflow for an authorized test. Then, six questions that run across the whole course.</p>
+
+  <h2>Test checklist</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Phase</th><th>Steps</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Preparation</strong></td><td>Rooted device/emulator (Magisk) and ADB · frida-server, Objection and Drozer · proxy + Burp CA as system CA (Android 14+: APEX method) · APK obtained (splits merged and signed)</td></tr>
+      <tr><td><strong>Static</strong></td><td>Decompile (jadx/apktool); if it fails, MalFixer · APKiD and framework · manifest · secrets (strings, APKLeaks, Firebase) · crypto and TrustManagers · dangerous functions and WebViews · scan with MobSF</td></tr>
+      <tr><td><strong>Dynamic</strong></td><td>Use the app with MobSF + pidcat · shared_prefs, databases, external · logs, clipboard, snapshots · Drozer on exported components · deep links and Intent injection · intercept traffic and bypass pinning · test the backend (web) · bypass root/biometric detection · dump memory and Keystore</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="check" style="margin-top:28px">
+    <span class="ttl">Course review</span>
+    <div class="q" data-a="1" data-why="Modern apps are split across several APKs; with only base.apk code is missing. You must gather and sign all the splits.">
+      <p>1 · You decompile <code>base.apk</code> and classes are missing. What do you do?</p>
+      <div class="opts"><button type="button">Switch decompilers</button><button type="button">Gather and sign all the split APKs</button><button type="button">Root the device</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="2" data-why="allowBackup other than false lets you extract the data with adb backup, without root.">
+      <p>2 · What does <code>android:allowBackup="true"</code> reveal in the manifest?</p>
+      <div class="opts"><button type="button">That the app is debuggable</button><button type="button">That it uses weak encryption</button><button type="button">That the data can be extracted with adb backup</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="0" data-why="Since API 24 apps ignore user CAs; the proxy's must be a system CA (or patch the network security config).">
+      <p>3 · The app doesn't send traffic to the proxy with the user CA installed. Most likely cause?</p>
+      <div class="opts"><button type="button">Since API 24 it must be installed as a system CA</button><button type="button">The proxy doesn't support HTTPS</button><button type="button">The app is signed in release</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="1" data-why="Drozer acts as an app and interacts via IPC with the exported components of other apps.">
+      <p>4 · You want to test the app's exported activities and providers. Which tool fits?</p>
+      <div class="opts"><button type="button">Burp Suite</button><button type="button">Drozer</button><button type="button">jadx</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="2" data-why="Objection with the Frida Gadget (objection patchapk) lets you instrument without root.">
+      <p>5 · Without root, how do you instrument the app with Frida?</p>
+      <div class="opts"><button type="button">You can't</button><button type="button">With adb logcat</button><button type="button">By injecting the Frida Gadget with objection patchapk</button></div>
+      <div class="fb" hidden></div>
+    </div>
+    <div class="q" data-a="0" data-why="A component that receives an Intent and forwards it without validation is Intent injection, the mobile equivalent of an open redirect.">
+      <p>6 · An activity forwards a received Intent to <code>startActivity</code> without validating it. What flaw is it?</p>
+      <div class="opts"><button type="button">Intent injection</button><button type="button">Tapjacking</button><button type="button">Broken SSL pinning</button></div>
+      <div class="fb" hidden></div>
+    </div>
+  </div>
+
+  <div class="cert">
+    <div class="seal">✓</div>
+    <h2 style="margin-top:0">What you take away from the course</h2>
+    <div class="rules">
+      <div><strong>Work in phases.</strong> Preparation, static, dynamic and automated, in that order.</div>
+      <div><strong>Static points, dynamic confirms.</strong> Reading the code says where to look; running says what is exploitable.</div>
+      <div><strong>The manifest is the map.</strong> Exported components, debuggable, backup and network security config mark the attack surface.</div>
+      <div><strong>Pinning is bypassed, not ignored.</strong> System CA, SSLPinDetect and Frida/Objection.</div>
+      <div><strong>Frida changes the app live.</strong> And Objection puts it within reach with ready-made commands.</div>
+      <div><strong>Always with authorization.</strong> Only apps and devices you have written permission for.</div>
+    </div>
+  </div>
+
+  <p class="src">Educational summary built from the <a href="https://book.hacktricks.wiki/en/mobile-pentesting/android-app-pentesting/index.html" target="_blank" rel="noopener">HackTricks – Android Applications Pentesting</a> guide. The questions are practice ones, created from the content. Recommended reading: <a href="https://mas.owasp.org/MASTG/" target="_blank" rel="noopener">OWASP MASTG</a>, <a href="https://owasp.org/www-project-mobile-top-10/" target="_blank" rel="noopener">OWASP Mobile Top 10</a> and the <a href="https://www.secjuice.com/objection-frida-guide/" target="_blank" rel="noopener">SecJuice Frida &amp; Objection guide</a>. Always verify each tool's details in its official documentation, and only test with authorization.</p>
+</article>
+
+<div class="lesson">
+  <div class="pager">
+    <button class="btn" type="button" id="prevBtn">← Anterior</button>
+    <button class="btn primary" type="button" id="nextBtn">Completar y seguir →</button>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+(function(){
+  var UI = {
+    es:{your:"Tu progreso", of:function(n,t){return n+" de "+t}, prev:"← Anterior", next:"Completar y seguir →",
+        finishStart:"Terminar curso ✓", finishDone:"Curso completado ✓", reset:"Reiniciar progreso", menu:"Temario",
+        copy:"Copiar", copied:"Copiado", correct:"¡Correcto!", wrong:"No exactamente."},
+    en:{your:"Your progress", of:function(n,t){return n+" of "+t}, prev:"← Previous", next:"Complete and continue →",
+        finishStart:"Finish course ✓", finishDone:"Course completed ✓", reset:"Reset progress", menu:"Contents",
+        copy:"Copy", copied:"Copied", correct:"Correct!", wrong:"Not quite."}
+  };
+  var LANGS=["es","en"], LKEY="curso-android-lang", LANG="es";
+  try{var sv=localStorage.getItem(LKEY); if(LANGS.indexOf(sv)>=0)LANG=sv;}catch(e){}
+
+  var KEY='curso-android-done', done={};
+  try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+
+  var allArticles=[].slice.call(document.querySelectorAll('article[data-lang]'));
+  var toc=document.getElementById('toc'), side=document.getElementById('side'), menuBtn=document.getElementById('menuBtn');
+  var langButtons=[].slice.call(document.querySelectorAll('[data-setlang]'));
+  var lessons=[], keys=[], cur=0;
+
+  function t(){return UI[LANG];}
+  function lessonsFor(lang){return allArticles.filter(function(a){return a.dataset.lang===lang;});}
+
+  function buildToc(){
+    toc.innerHTML='';
+    lessons.forEach(function(l,i){
+      var li=document.createElement('li'), a=document.createElement('a');
+      a.href='#'+l.dataset.key; a.dataset.key=l.dataset.key;
+      a.innerHTML='<span class="st">'+i+'</span><span>'+l.dataset.title+'<small>'+l.dataset.time+'</small></span>';
+      li.appendChild(a); toc.appendChild(li);
+    });
+  }
+
+  function applyStatic(){
+    document.querySelectorAll('[data-'+LANG+']').forEach(function(el){
+      var v=el.getAttribute('data-'+LANG); if(v!=null)el.textContent=v;
+    });
+    langButtons.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.setlang===LANG ? 'true':'false');});
+    document.documentElement.lang=LANG;
+    document.getElementById('resetBtn').textContent=t().reset;
+    menuBtn.textContent=t().menu;
+    document.querySelector('.prog-row span').textContent=t().your;
+    document.querySelectorAll('.copy').forEach(function(b){b.textContent=t().copy;});
+  }
+
+  function render(){
+    var h=location.hash.slice(1), i=keys.indexOf(h); cur=i<0?0:i;
+    allArticles.forEach(function(a){a.classList.remove('active');});
+    lessons.forEach(function(l,j){l.classList.toggle('active',j===cur);});
+    toc.querySelectorAll('a').forEach(function(a,j){
+      a.classList.toggle('current',j===cur);
+      a.classList.toggle('done',!!done[a.dataset.key]);
+      a.querySelector('.st').textContent=done[a.dataset.key]?'✓':j;
+      if(j===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    });
+    var n=keys.filter(function(k){return done[k]}).length;
+    document.getElementById('progTxt').textContent=t().of(n,keys.length);
+    document.getElementById('progBar').style.width=(n/keys.length*100)+'%';
+    document.getElementById('prevBtn').hidden=cur===0;
+    document.getElementById('prevBtn').textContent=t().prev;
+    var nb=document.getElementById('nextBtn');
+    nb.textContent=cur===keys.length-1?(done[keys[cur]]?t().finishDone:t().finishStart):t().next;
+    document.getElementById('mtitle').textContent=lessons[cur].dataset.title;
+    side.classList.remove('open'); menuBtn.setAttribute('aria-expanded','false');
+  }
+
+  function rebuild(keepKey){
+    lessons=lessonsFor(LANG);
+    keys=lessons.map(function(l){return l.dataset.key;});
+    buildToc();
+    applyStatic();
+    if(keepKey && keys.indexOf(keepKey)>=0){ if(location.hash.slice(1)===keepKey)render(); else location.hash=keepKey; }
+    else render();
+  }
+
+  function setLang(lang){
+    if(LANGS.indexOf(lang)<0 || lang===LANG)return;
+    var keepKey=keys[cur];
+    LANG=lang; try{localStorage.setItem(LKEY,LANG)}catch(e){}
+    rebuild(keepKey);
+  }
+
+  langButtons.forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.setlang);});});
+
+  document.getElementById('prevBtn').addEventListener('click',function(){location.hash=keys[cur-1];window.scrollTo(0,0)});
+  document.getElementById('nextBtn').addEventListener('click',function(){
+    done[keys[cur]]=true; save();
+    if(cur<keys.length-1)location.hash=keys[cur+1]; else render();
+    window.scrollTo(0,0);
+  });
+  document.getElementById('resetBtn').addEventListener('click',function(){done={};save();render()});
+  menuBtn.addEventListener('click',function(){var o=side.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o)});
+  document.addEventListener('click',function(e){if(side.classList.contains('open')&&!side.contains(e.target)&&!e.target.closest('.menuBtn')){side.classList.remove('open');menuBtn.setAttribute('aria-expanded','false')}});
+  window.addEventListener('hashchange',function(){render();window.scrollTo(0,0)});
+
+  // Quizzes (bound once for all articles, both languages)
+  document.querySelectorAll('.q').forEach(function(q){
+    var btns=[].slice.call(q.querySelectorAll('.opts button')), fb=q.querySelector('.fb'), a=+q.dataset.a;
+    btns.forEach(function(b,i){b.addEventListener('click',function(){
+      btns.forEach(function(x){x.classList.remove('right','wrong')});
+      btns[a].classList.add('right'); if(i!==a)b.classList.add('wrong');
+      var lang=q.closest('article[data-lang]').dataset.lang;
+      fb.innerHTML='<strong>'+(i===a?UI[lang].correct:UI[lang].wrong)+'</strong> '+q.dataset.why; fb.hidden=false;
+    })});
+  });
+
+  // Copy buttons
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var pre=btn.parentElement, text=pre.textContent.replace(btn.textContent,'').trim();
+      function ok(){btn.textContent=t().copied;setTimeout(function(){btn.textContent=t().copy},1500)}
+      function sel(){var r=document.createRange();r.selectNodeContents(pre);var s=getSelection();s.removeAllRanges();s.addRange(r)}
+      try{navigator.clipboard.writeText(text).then(ok,sel)}catch(e){sel()}
+    });
+  });
+
+  rebuild();
+})();
+</script>
+
+</body>
+</html>
+
+</body></html>
